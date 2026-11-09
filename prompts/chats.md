@@ -1,0 +1,8 @@
+# OBS: Todos os prompts estarão em ordem cronológica.
+
+### Chat-Gpt: 
+Link compartilhado: https://chatgpt.com/share/6af0fa01-471c-83e9-ad23-d86dae8a08b8 , prompt realizado no dia 08/11/2026.
+Link compartilhado: https://chatgpt.com/share/6af114a7-b308-83e9-99d3-138b686afe89 , prompt realizado no dia 08/11/2026.
+
+### Gemini:
+Link compartilhado: https://share.gemini.google/Hs3kSPraGd8n , prompt realizado no dia 08/11/2026.
