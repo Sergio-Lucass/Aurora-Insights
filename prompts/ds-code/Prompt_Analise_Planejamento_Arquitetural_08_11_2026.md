@@ -1,5 +1,5 @@
-# Prompt dentro do Dscode:
-Em C:\Users\Serluca\Desktop\Aurora-Insights leia o arquivo Prompt_Analise_Planejamento_Arquitetural_08_11_2026.md e realize tudo conforme dito nele
+# Primeiro prompt dentro do Dscode:
+Em C:\Users\Serluca\Desktop\Aurora-Insights leia o arquivo Prompt_Analise_Planejamento_Arquitetural_08_11_2026.md e realize tudo conforme dito nele.
 
 # Desenvolvimento do Aurora Insights — Simulador de WhatsApp
 
