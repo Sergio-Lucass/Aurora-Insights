@@ -17,11 +17,17 @@ from pathlib import Path
 
 import pandas as pd
 
+from app.erros import ErroDeAplicacao
+
 CODIFICACAO = "utf-8"
 
 
-class ErroDeCarga(RuntimeError):
-    """A base não pôde ser lida com a estrutura esperada."""
+class ErroDeCarga(ErroDeAplicacao, RuntimeError):
+    """A base não pôde ser lida com a estrutura esperada.
+
+    Entra na hierarquia de ``ErroDeAplicacao`` (503, dados indisponíveis) e
+    mantém ``RuntimeError`` como base para preservar o contrato anterior.
+    """
 
 
 @dataclass(frozen=True)
