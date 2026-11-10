@@ -2,11 +2,11 @@
 
 Três níveis, com consequências diferentes:
 
-- `error`: a base não pode ser usada (referência quebrada, valor impossível,
+- `erro`: a base não pode ser usada (referência quebrada, valor impossível,
   contagem fora do contrato ou dado posterior à data da demo). Interrompe o
   startup.
-- `warning`: situação inesperada que não impede a demo, mas precisa ser vista.
-- `info`: característica conhecida da base, que os payloads vão declarar em
+- `aviso`: situação inesperada que não impede a demo, mas precisa ser vista.
+- `observacao`: característica conhecida da base, que os payloads vão declarar em
   `meta_info` (dias sem venda, lojas sem base no ano anterior etc.).
 
 Execução direta, para inspeção do relatório:
@@ -22,13 +22,13 @@ from typing import Literal
 
 import pandas as pd
 
-from app.data.loader import AuroraData, load_aurora_data
+from app.data.loader import DadosAurora, carregar_dados_aurora
 
-Severity = Literal["error", "warning", "info"]
+Severidade = Literal["erro", "aviso", "observacao"]
 
 # Contrato da base do desafio. Se algum arquivo for trocado por outro conjunto,
 # o startup falha em vez de servir números de uma base diferente.
-EXPECTED_ROWS: dict[str, int] = {
+LINHAS_ESPERADAS: dict[str, int] = {
     "lojas": 120,
     "vendedores": 1095,
     "usuarios": 1101,
@@ -40,418 +40,445 @@ EXPECTED_ROWS: dict[str, int] = {
 
 # Diferença tolerada entre o rateio das metas por vendedor e a meta da loja
 # (arredondamento de centavos na geração da base).
-META_TOLERANCE = 0.05
+TOLERANCIA_META = 0.05
 
-MONTH_PATTERN = re.compile(r"^\d{4}-\d{2}$")
+PADRAO_MES = re.compile(r"^\d{4}-\d{2}$")
 
 
-class DataValidationError(RuntimeError):
+class ErroDeValidacao(RuntimeError):
     """A base carregada não passou nas verificações obrigatórias."""
 
 
 @dataclass(frozen=True)
-class Issue:
-    severity: Severity
-    code: str
-    detail: str
+class Ocorrencia:
+    severidade: Severidade
+    codigo: str
+    detalhe: str
 
 
 @dataclass(frozen=True)
-class ValidationReport:
-    row_counts: dict[str, int]
-    issues: tuple[Issue, ...]
+class RelatorioValidacao:
+    contagens: dict[str, int]
+    ocorrencias: tuple[Ocorrencia, ...]
 
     @property
-    def errors(self) -> tuple[Issue, ...]:
-        return tuple(issue for issue in self.issues if issue.severity == "error")
+    def erros(self) -> tuple[Ocorrencia, ...]:
+        return tuple(ocorrencia for ocorrencia in self.ocorrencias if ocorrencia.severidade == "erro")
 
     @property
-    def warnings(self) -> tuple[Issue, ...]:
-        return tuple(issue for issue in self.issues if issue.severity == "warning")
+    def avisos(self) -> tuple[Ocorrencia, ...]:
+        return tuple(ocorrencia for ocorrencia in self.ocorrencias if ocorrencia.severidade == "aviso")
 
     @property
-    def notes(self) -> tuple[Issue, ...]:
-        return tuple(issue for issue in self.issues if issue.severity == "info")
+    def observacoes(self) -> tuple[Ocorrencia, ...]:
+        return tuple(ocorrencia for ocorrencia in self.ocorrencias if ocorrencia.severidade == "observacao")
 
-    def summary(self) -> dict[str, int]:
+    def resumo(self) -> dict[str, int]:
         return {
-            "errors": len(self.errors),
-            "warnings": len(self.warnings),
-            "notes": len(self.notes),
+            "erros": len(self.erros),
+            "avisos": len(self.avisos),
+            "observacoes": len(self.observacoes),
         }
 
 
-def validate_aurora_data(
-    data: AuroraData, *, as_of_date: date, data_cutoff: date
-) -> ValidationReport:
+def validar_dados_aurora(
+    dados: DadosAurora, *, data_referencia: date, data_limite: date
+) -> RelatorioValidacao:
     """Verifica integridade, consistência e características conhecidas da base."""
-    issues: list[Issue] = []
-    row_counts = {name: len(frame) for name, frame in data.tables().items()}
+    ocorrencias: list[Ocorrencia] = []
+    contagens = {nome: len(quadro) for nome, quadro in dados.tabelas().items()}
 
-    issues.extend(_check_row_counts(row_counts))
-    issues.extend(_check_references(data))
-    issues.extend(_check_month_format(data))
-    issues.extend(_check_ranges(data))
-    issues.extend(_check_sale_consistency(data))
-    issues.extend(_check_goal_split(data))
-    issues.extend(_check_employment_window(data))
-    issues.extend(_check_chronology(data, as_of_date=as_of_date, data_cutoff=data_cutoff))
-    issues.extend(_describe_known_characteristics(data))
+    ocorrencias.extend(_verificar_contagens(contagens))
+    ocorrencias.extend(_verificar_referencias(dados))
+    ocorrencias.extend(_verificar_formato_mes(dados))
+    ocorrencias.extend(_verificar_intervalos(dados))
+    ocorrencias.extend(_verificar_consistencia_vendas(dados))
+    ocorrencias.extend(_verificar_rateio_metas(dados))
+    ocorrencias.extend(_verificar_vigencia_contrato(dados))
+    ocorrencias.extend(_verificar_cronologia(dados, data_referencia=data_referencia, data_limite=data_limite))
+    ocorrencias.extend(_descrever_caracteristicas(dados))
 
-    return ValidationReport(row_counts=row_counts, issues=tuple(issues))
+    return RelatorioValidacao(contagens=contagens, ocorrencias=tuple(ocorrencias))
 
 
-def ensure_valid(report: ValidationReport) -> None:
+def garantir_validade(relatorio: RelatorioValidacao) -> None:
     """Interrompe a execução quando a base tem erro."""
-    if not report.errors:
+    if not relatorio.erros:
         return
 
-    details = "\n".join(f"- [{issue.code}] {issue.detail}" for issue in report.errors)
-    raise DataValidationError(f"a base da Aurora falhou na validação:\n{details}")
+    details = "\n".join(f"- [{ocorrencia.codigo}] {ocorrencia.detalhe}" for ocorrencia in relatorio.erros)
+    raise ErroDeValidacao(f"a base da Aurora falhou na validação:\n{details}")
 
 
-def _check_row_counts(row_counts: dict[str, int]) -> list[Issue]:
-    issues: list[Issue] = []
-    for table, expected in EXPECTED_ROWS.items():
-        actual = row_counts.get(table)
-        if actual != expected:
-            issues.append(
-                Issue(
-                    "error",
+def _verificar_contagens(contagens: dict[str, int]) -> list[Ocorrencia]:
+    ocorrencias: list[Ocorrencia] = []
+    for tabela, esperado in LINHAS_ESPERADAS.items():
+        atual = contagens.get(tabela)
+        if atual != esperado:
+            ocorrencias.append(
+                Ocorrencia(
+                    "erro",
                     "CONTAGEM_INESPERADA",
-                    f"{table}: {actual} linhas, esperado {expected}",
+                    f"{tabela}: {atual} linhas, esperado {esperado}",
                 )
             )
-    return issues
+    return ocorrencias
 
 
-def _check_references(data: AuroraData) -> list[Issue]:
-    checks = (
-        ("vendedores", "loja_id", data.lojas, "loja_id"),
-        ("vendas_diarias_vendedor", "loja_id", data.lojas, "loja_id"),
-        ("vendas_diarias_vendedor", "vendedor_id", data.vendedores, "vendedor_id"),
-        ("metas_loja", "loja_id", data.lojas, "loja_id"),
-        ("metas_vendedor", "vendedor_id", data.vendedores, "vendedor_id"),
-        ("metas_vendedor", "loja_id", data.lojas, "loja_id"),
-        ("usuarios", "vendedor_id", data.vendedores, "vendedor_id"),
-        ("vendas_loja_ano_anterior", "loja_id", data.lojas, "loja_id"),
+def _verificar_referencias(dados: DadosAurora) -> list[Ocorrencia]:
+    verificacoes = (
+        ("vendedores", "loja_id", dados.lojas, "loja_id"),
+        ("vendas_diarias_vendedor", "loja_id", dados.lojas, "loja_id"),
+        ("vendas_diarias_vendedor", "vendedor_id", dados.vendedores, "vendedor_id"),
+        ("metas_loja", "loja_id", dados.lojas, "loja_id"),
+        ("metas_vendedor", "vendedor_id", dados.vendedores, "vendedor_id"),
+        ("metas_vendedor", "loja_id", dados.lojas, "loja_id"),
+        ("usuarios", "vendedor_id", dados.vendedores, "vendedor_id"),
+        ("vendas_loja_ano_anterior", "loja_id", dados.lojas, "loja_id"),
     )
 
-    issues: list[Issue] = []
-    for table, column, parent, parent_key in checks:
-        child = data.tables()[table]
-        known = parent[parent_key]
-        orphans = int((~child[column].dropna().isin(known)).sum())
-        if orphans:
-            issues.append(
-                Issue(
-                    "error",
+    ocorrencias: list[Ocorrencia] = []
+    for tabela, coluna, pai, chave_pai in verificacoes:
+        filho = dados.tabelas()[tabela]
+        conhecidos = pai[chave_pai]
+        orfaos = int((~filho[coluna].dropna().isin(conhecidos)).sum())
+        if orfaos:
+            ocorrencias.append(
+                Ocorrencia(
+                    "erro",
                     "REFERENCIA_INVALIDA",
-                    f"{table}.{column}: {orphans} valor(es) sem correspondência em {parent_key}",
+                    f"{tabela}.{coluna}: {orfaos} valor(es) sem correspondência em {chave_pai}",
                 )
             )
-    return issues
 
-
-def _check_month_format(data: AuroraData) -> list[Issue]:
-    issues: list[Issue] = []
-    for table in (data.metas_loja, data.metas_vendedor):
-        invalid = int((~table["mes"].astype(str).str.match(MONTH_PATTERN)).sum())
-        if invalid:
-            issues.append(
-                Issue("error", "MES_INVALIDO", f"{invalid} valor(es) de 'mes' fora de AAAA-MM")
+    # A meta do vendedor tem de apontar para a loja em que ele trabalha.
+    metas = dados.metas_vendedor[["vendedor_id", "loja_id"]].merge(
+        dados.vendedores[["vendedor_id", "loja_id"]],
+        on="vendedor_id",
+        how="left",
+        suffixes=("_meta", "_cadastro"),
+    )
+    trocadas = int((metas["loja_id_meta"] != metas["loja_id_cadastro"]).sum())
+    if trocadas:
+        ocorrencias.append(
+            Ocorrencia(
+                "erro",
+                "META_EM_LOJA_DIFERENTE",
+                f"{trocadas} meta(s) de vendedor registradas em loja diferente do cadastro",
             )
-    return issues
+        )
+    return ocorrencias
 
 
-def _check_ranges(data: AuroraData) -> list[Issue]:
-    def negative(frame: pd.DataFrame, column: str, label: str) -> Issue | None:
-        count = int((frame[column] < 0).sum())
-        if not count:
+def _verificar_formato_mes(dados: DadosAurora) -> list[Ocorrencia]:
+    ocorrencias: list[Ocorrencia] = []
+    for tabela in (dados.metas_loja, dados.metas_vendedor):
+        invalidas = int((~tabela["mes"].astype(str).str.match(PADRAO_MES)).sum())
+        if invalidas:
+            ocorrencias.append(
+                Ocorrencia("erro", "MES_INVALIDO", f"{invalidas} valor(es) de 'mes' fora de AAAA-MM")
+            )
+    return ocorrencias
+
+
+def _verificar_intervalos(dados: DadosAurora) -> list[Ocorrencia]:
+    def negativo(quadro: pd.DataFrame, coluna: str, label: str) -> Ocorrencia | None:
+        quantidade = int((quadro[coluna] < 0).sum())
+        if not quantidade:
             return None
-        return Issue("error", "VALOR_NEGATIVO", f"{label}.{column}: {count} valor(es) negativo(s)")
+        return Ocorrencia("erro", "VALOR_NEGATIVO", f"{label}.{coluna}: {quantidade} valor(es) negativo(s)")
 
-    targets = (
-        (data.vendas_diarias_vendedor, "valor_vendido", "vendas_diarias_vendedor"),
-        (data.vendas_diarias_vendedor, "vendas", "vendas_diarias_vendedor"),
-        (data.vendas_diarias_vendedor, "pecas", "vendas_diarias_vendedor"),
-        (data.vendas_diarias_vendedor, "atendimentos", "vendas_diarias_vendedor"),
-        (data.vendas_loja_ano_anterior, "valor_vendido", "vendas_loja_ano_anterior"),
-        (data.vendas_loja_ano_anterior, "vendas", "vendas_loja_ano_anterior"),
-        (data.vendas_loja_ano_anterior, "pecas", "vendas_loja_ano_anterior"),
+    alvos = (
+        (dados.vendas_diarias_vendedor, "valor_vendido", "vendas_diarias_vendedor"),
+        (dados.vendas_diarias_vendedor, "vendas", "vendas_diarias_vendedor"),
+        (dados.vendas_diarias_vendedor, "pecas", "vendas_diarias_vendedor"),
+        (dados.vendas_diarias_vendedor, "atendimentos", "vendas_diarias_vendedor"),
+        (dados.vendas_loja_ano_anterior, "valor_vendido", "vendas_loja_ano_anterior"),
+        (dados.vendas_loja_ano_anterior, "vendas", "vendas_loja_ano_anterior"),
+        (dados.vendas_loja_ano_anterior, "pecas", "vendas_loja_ano_anterior"),
     )
 
-    issues = [issue for frame, column, label in targets if (issue := negative(frame, column, label))]
+    ocorrencias = [ocorrencia for quadro, coluna, label in alvos if (ocorrencia := negativo(quadro, coluna, label))]
 
-    non_positive_goals = int((data.metas_loja["meta_valor"] <= 0).sum())
-    if non_positive_goals:
-        issues.append(
-            Issue(
-                "error",
+    metas_invalidas = int((dados.metas_loja["meta_valor"] <= 0).sum())
+    if metas_invalidas:
+        ocorrencias.append(
+            Ocorrencia(
+                "erro",
                 "META_INVALIDA",
-                f"metas_loja.meta_valor: {non_positive_goals} meta(s) não positiva(s)",
+                f"metas_loja.meta_valor: {metas_invalidas} meta(s) não positiva(s)",
             )
         )
 
-    non_positive_scales = int((data.metas_vendedor["dias_escalados"] <= 0).sum())
-    if non_positive_scales:
-        issues.append(
-            Issue(
-                "error",
+    escalas_invalidas = int((dados.metas_vendedor["dias_escalados"] <= 0).sum())
+    if escalas_invalidas:
+        ocorrencias.append(
+            Ocorrencia(
+                "erro",
                 "ESCALA_INVALIDA",
-                f"metas_vendedor.dias_escalados: {non_positive_scales} valor(es) não positivo(s)",
+                f"metas_vendedor.dias_escalados: {escalas_invalidas} valor(es) não positivo(s)",
             )
         )
-    return issues
+
+    metas_de_vendedor_invalidas = int((dados.metas_vendedor["meta_valor"] <= 0).sum())
+    if metas_de_vendedor_invalidas:
+        ocorrencias.append(
+            Ocorrencia(
+                "erro",
+                "META_INVALIDA",
+                f"metas_vendedor.meta_valor: {metas_de_vendedor_invalidas} meta(s) não positiva(s)",
+            )
+        )
+    return ocorrencias
 
 
-def _check_sale_consistency(data: AuroraData) -> list[Issue]:
-    issues: list[Issue] = []
-    sales = data.vendas_diarias_vendedor
+def _verificar_consistencia_vendas(dados: DadosAurora) -> list[Ocorrencia]:
+    ocorrencias: list[Ocorrencia] = []
+    vendas = dados.vendas_diarias_vendedor
 
-    more_sales_than_visits = int((sales["vendas"] > sales["atendimentos"]).sum())
-    if more_sales_than_visits:
-        issues.append(
-            Issue(
-                "error",
+    vendas_acima_atendimentos = int((vendas["vendas"] > vendas["atendimentos"]).sum())
+    if vendas_acima_atendimentos:
+        ocorrencias.append(
+            Ocorrencia(
+                "erro",
                 "VENDAS_MAIOR_QUE_ATENDIMENTOS",
-                f"{more_sales_than_visits} dia(s) com vendas acima dos atendimentos",
+                f"{vendas_acima_atendimentos} dia(s) com vendas acima dos atendimentos",
             )
         )
 
-    fewer_pieces_than_sales = int((sales["pecas"] < sales["vendas"]).sum())
-    if fewer_pieces_than_sales:
-        issues.append(
-            Issue(
-                "error",
+    pecas_abaixo_vendas = int((vendas["pecas"] < vendas["vendas"]).sum())
+    if pecas_abaixo_vendas:
+        ocorrencias.append(
+            Ocorrencia(
+                "erro",
                 "PECAS_MENOR_QUE_VENDAS",
-                f"{fewer_pieces_than_sales} dia(s) com peças abaixo das vendas",
+                f"{pecas_abaixo_vendas} dia(s) com peças abaixo das vendas",
             )
         )
 
-    revenue_without_sale = int(
-        ((sales["vendas"] == 0) & (sales["valor_vendido"] > 0)).sum()
+    valor_sem_venda = int(
+        ((vendas["vendas"] == 0) & (vendas["valor_vendido"] > 0)).sum()
     )
-    if revenue_without_sale:
-        issues.append(
-            Issue(
-                "error",
+    if valor_sem_venda:
+        ocorrencias.append(
+            Ocorrencia(
+                "erro",
                 "VALOR_SEM_VENDA",
-                f"{revenue_without_sale} dia(s) com valor vendido e nenhuma venda",
+                f"{valor_sem_venda} dia(s) com valor vendido e nenhuma venda",
             )
         )
-    return issues
+    return ocorrencias
 
 
-def _check_goal_split(data: AuroraData) -> list[Issue]:
-    issues: list[Issue] = []
+def _verificar_rateio_metas(dados: DadosAurora) -> list[Ocorrencia]:
+    ocorrencias: list[Ocorrencia] = []
 
-    seller_totals = (
-        data.metas_vendedor.groupby(["loja_id", "mes"], as_index=False)["meta_valor"]
+    rateios = (
+        dados.metas_vendedor.groupby(["loja_id", "mes"], as_index=False)["meta_valor"]
         .sum()
         .rename(columns={"meta_valor": "rateio"})
     )
-    comparison = seller_totals.merge(data.metas_loja, on=["loja_id", "mes"], how="outer")
-    unmatched = int(comparison["rateio"].isna().sum() + comparison["meta_valor"].isna().sum())
-    if unmatched:
-        issues.append(
-            Issue(
-                "error",
+    comparacao = rateios.merge(dados.metas_loja, on=["loja_id", "mes"], how="outer")
+    sem_par = int(comparacao["rateio"].isna().sum() + comparacao["meta_valor"].isna().sum())
+    if sem_par:
+        ocorrencias.append(
+            Ocorrencia(
+                "erro",
                 "META_SEM_RATEIO",
-                f"{unmatched} loja-mês sem correspondência entre meta da loja e metas de vendedor",
+                f"{sem_par} loja-mês sem correspondência entre meta da loja e metas de vendedor",
             )
         )
 
-    compared = comparison.dropna(subset=["rateio", "meta_valor"])
-    divergent = compared[(compared["rateio"] - compared["meta_valor"]).abs() > META_TOLERANCE]
-    if len(divergent):
-        sample = ", ".join(
-            f"{row.loja_id}/{row.mes} (diferença {row.rateio - row.meta_valor:+.2f})"
-            for row in divergent.head(3).itertuples()
+    comparados = comparacao.dropna(subset=["rateio", "meta_valor"])
+    divergentes = comparados[(comparados["rateio"] - comparados["meta_valor"]).abs() > TOLERANCIA_META]
+    if len(divergentes):
+        amostra = ", ".join(
+            f"{registro.loja_id}/{registro.mes} (diferença {registro.rateio - registro.meta_valor:+.2f})"
+            for registro in divergentes.head(3).itertuples()
         )
-        issues.append(
-            Issue(
-                "error",
+        ocorrencias.append(
+            Ocorrencia(
+                "erro",
                 "RATEIO_DIVERGENTE",
-                f"{len(divergent)} loja-mês com rateio fora da tolerância de "
-                f"R$ {META_TOLERANCE:.2f} — {sample}",
+                f"{len(divergentes)} loja-mês com rateio fora da tolerância de "
+                f"R$ {TOLERANCIA_META:.2f} — {amostra}",
             )
         )
-    return issues
+    return ocorrencias
 
 
-def _check_employment_window(data: AuroraData) -> list[Issue]:
-    merged = data.vendas_diarias_vendedor.merge(
-        data.vendedores[["vendedor_id", "data_admissao", "data_desligamento"]],
+def _verificar_vigencia_contrato(dados: DadosAurora) -> list[Ocorrencia]:
+    combinado = dados.vendas_diarias_vendedor.merge(
+        dados.vendedores[["vendedor_id", "data_admissao", "data_desligamento"]],
         on="vendedor_id",
         how="left",
     )
 
-    before_hiring = int((merged["data"] < merged["data_admissao"]).sum())
-    after_dismissal = int(
-        (merged["data_desligamento"].notna() & (merged["data"] > merged["data_desligamento"])).sum()
+    antes_admissao = int((combinado["data"] < combinado["data_admissao"]).sum())
+    apos_desligamento = int(
+        (combinado["data_desligamento"].notna() & (combinado["data"] > combinado["data_desligamento"])).sum()
     )
 
-    issues: list[Issue] = []
-    if before_hiring:
-        issues.append(
-            Issue("error", "VENDA_ANTES_DA_ADMISSAO", f"{before_hiring} venda(s) antes da admissão")
+    ocorrencias: list[Ocorrencia] = []
+    if antes_admissao:
+        ocorrencias.append(
+            Ocorrencia("erro", "VENDA_ANTES_DA_ADMISSAO", f"{antes_admissao} venda(s) antes da admissão")
         )
-    if after_dismissal:
-        issues.append(
-            Issue("error", "VENDA_APOS_DESLIGAMENTO", f"{after_dismissal} venda(s) após o desligamento")
+    if apos_desligamento:
+        ocorrencias.append(
+            Ocorrencia("erro", "VENDA_APOS_DESLIGAMENTO", f"{apos_desligamento} venda(s) após o desligamento")
         )
-    return issues
+    return ocorrencias
 
 
-def _check_chronology(
-    data: AuroraData, *, as_of_date: date, data_cutoff: date
-) -> list[Issue]:
-    issues: list[Issue] = []
-    last_sale = data.vendas_diarias_vendedor["data"].max().date()
-    last_previous_year = data.vendas_loja_ano_anterior["data"].max().date()
+def _verificar_cronologia(
+    dados: DadosAurora, *, data_referencia: date, data_limite: date
+) -> list[Ocorrencia]:
+    ocorrencias: list[Ocorrencia] = []
+    ultima_venda = dados.vendas_diarias_vendedor["data"].max().date()
+    ultima_data_ano_anterior = dados.vendas_loja_ano_anterior["data"].max().date()
 
-    if last_sale > data_cutoff:
-        issues.append(
-            Issue(
-                "error",
+    if ultima_venda > data_limite:
+        ocorrencias.append(
+            Ocorrencia(
+                "erro",
                 "DADO_POSTERIOR_A_DEMO",
-                f"última venda em {last_sale}, depois do corte {data_cutoff}",
+                f"última venda em {ultima_venda}, depois do corte {data_limite}",
             )
         )
-    if last_previous_year > data_cutoff:
-        issues.append(
-            Issue(
-                "error",
+    if ultima_data_ano_anterior > data_limite:
+        ocorrencias.append(
+            Ocorrencia(
+                "erro",
                 "DADO_POSTERIOR_A_DEMO",
-                f"base do ano anterior termina em {last_previous_year}, depois do corte {data_cutoff}",
+                f"base do ano anterior termina em {ultima_data_ano_anterior}, depois do corte {data_limite}",
             )
         )
-    if data_cutoff >= as_of_date:
-        issues.append(
-            Issue(
-                "error",
+    if data_limite >= data_referencia:
+        ocorrencias.append(
+            Ocorrencia(
+                "erro",
                 "CORTE_INVALIDO",
-                f"o corte dos dados ({data_cutoff}) deveria ser anterior à data da demo ({as_of_date})",
+                f"o corte dos dados ({data_limite}) deveria ser anterior à data da demo ({data_referencia})",
             )
         )
-    return issues
+    return ocorrencias
 
 
-def _describe_known_characteristics(data: AuroraData) -> list[Issue]:
-    sales = data.vendas_diarias_vendedor
-    issues: list[Issue] = []
+def _descrever_caracteristicas(dados: DadosAurora) -> list[Ocorrencia]:
+    vendas = dados.vendas_diarias_vendedor
+    ocorrencias: list[Ocorrencia] = []
 
-    first_day = sales["data"].min().date()
-    last_day = sales["data"].max().date()
-    day_count = int(sales["data"].nunique())
+    primeiro_dia = vendas["data"].min().date()
+    ultimo_dia = vendas["data"].max().date()
+    quantidade_dias = int(vendas["data"].nunique())
     # Só o mês inteiramente anterior ao último dia com dados está fechado.
-    last_complete_month = (last_day.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
-    issues.append(
-        Issue(
-            "info",
+    ultimo_mes_completo = (ultimo_dia.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+    ocorrencias.append(
+        Ocorrencia(
+            "observacao",
             "PERIODO_BASE",
-            f"vendas de {first_day} a {last_day} ({day_count} dias); "
-            f"último mês completo: {last_complete_month}",
+            f"vendas de {primeiro_dia} a {ultimo_dia} ({quantidade_dias} dias); "
+            f"último mês completo: {ultimo_mes_completo}",
         )
     )
 
-    days_per_store = sales.groupby("loja_id")["data"].nunique()
-    distribution = ", ".join(
-        f"{count} loja(s) com {days} dias"
-        for days, count in days_per_store.value_counts().sort_index(ascending=False).items()
+    dias_por_loja = vendas.groupby("loja_id")["data"].nunique()
+    distribuicao = ", ".join(
+        f"{quantidade} loja(s) com {days} dias"
+        for days, quantidade in dias_por_loja.value_counts().sort_index(ascending=False).items()
     )
-    short_coverage = sorted(
-        days_per_store[days_per_store < days_per_store.max()].index.tolist()
+    cobertura_menor = sorted(
+        dias_por_loja[dias_por_loja < dias_por_loja.max()].index.tolist()
     )
-    issues.append(
-        Issue(
-            "info",
+    ocorrencias.append(
+        Ocorrencia(
+            "observacao",
             "COBERTURA_LOJA_DIA",
-            f"{distribution}; lojas com cobertura menor: {', '.join(short_coverage)}",
+            f"{distribuicao}; lojas com cobertura menor: {', '.join(cobertura_menor)}",
         )
     )
 
-    without_sale = int((sales["valor_vendido"] == 0).sum())
-    issues.append(
-        Issue(
-            "info",
+    sem_venda = int((vendas["valor_vendido"] == 0).sum())
+    ocorrencias.append(
+        Ocorrencia(
+            "observacao",
             "DIAS_SEM_VENDA",
-            f"{without_sale} dia(s) de escala sem venda — contam como dia trabalhado e "
+            f"{sem_venda} dia(s) de escala sem venda — contam como dia trabalhado e "
             f"entram na conversão",
         )
     )
 
-    without_visit = int((sales["atendimentos"] == 0).sum())
-    issues.append(
-        Issue(
-            "info",
+    sem_atendimento = int((vendas["atendimentos"] == 0).sum())
+    ocorrencias.append(
+        Ocorrencia(
+            "observacao",
             "DIAS_SEM_ATENDIMENTO",
-            f"{without_visit} dia(s) sem atendimento — conversão indefinida nesses dias",
+            f"{sem_atendimento} dia(s) sem atendimento — conversão indefinida nesses dias",
         )
     )
 
-    managers = data.vendedores.loc[data.vendedores["cargo"] == "gerente", "vendedor_id"]
-    managers_without_goal = int((~managers.isin(data.metas_vendedor["vendedor_id"])).sum())
-    issues.append(
-        Issue(
-            "info",
+    gerentes = dados.vendedores.loc[dados.vendedores["cargo"] == "gerente", "vendedor_id"]
+    gerentes_sem_meta = int((~gerentes.isin(dados.metas_vendedor["vendedor_id"])).sum())
+    ocorrencias.append(
+        Ocorrencia(
+            "observacao",
             "GERENTES_SEM_META",
-            f"{managers_without_goal} gerente(s) vendem mas não têm meta individual; "
+            f"{gerentes_sem_meta} gerente(s) vendem mas não têm meta individual; "
             f"o atingimento da loja inclui as vendas deles",
         )
     )
 
-    stores = set(data.lojas["loja_id"])
-    stores_with_previous_year = set(data.vendas_loja_ano_anterior["loja_id"])
-    without_previous_year = sorted(stores - stores_with_previous_year)
-    issues.append(
-        Issue(
-            "info",
+    lojas = set(dados.lojas["loja_id"])
+    lojas_com_ano_anterior = set(dados.vendas_loja_ano_anterior["loja_id"])
+    sem_ano_anterior = sorted(lojas - lojas_com_ano_anterior)
+    ocorrencias.append(
+        Ocorrencia(
+            "observacao",
             "LOJAS_SEM_BASE_ANTERIOR",
-            f"{len(without_previous_year)} loja(s) sem base no ano anterior: "
-            f"{', '.join(without_previous_year)}",
+            f"{len(sem_ano_anterior)} loja(s) sem base no ano anterior: "
+            f"{', '.join(sem_ano_anterior)}",
         )
     )
 
-    previous_year_without_visits = not {"atendimentos"} <= set(
-        data.vendas_loja_ano_anterior.columns
+    ano_anterior_sem_atendimentos = not {"atendimentos"} <= set(
+        dados.vendas_loja_ano_anterior.columns
     )
-    if previous_year_without_visits:
-        issues.append(
-            Issue(
-                "info",
+    if ano_anterior_sem_atendimentos:
+        ocorrencias.append(
+            Ocorrencia(
+                "observacao",
                 "ANO_ANTERIOR_SEM_ATENDIMENTOS",
                 "a base do ano anterior não tem atendimentos: comparação ano a ano "
                 "cobre valor, volume e preço médio, não conversão",
             )
         )
 
-    return issues
+    return ocorrencias
 
 
-def _main() -> int:
-    from app.config import settings
+def _principal() -> int:
+    from app.config import configuracao
 
-    data = load_aurora_data(settings.data_dir)
-    report = validate_aurora_data(
-        data, as_of_date=settings.as_of_date, data_cutoff=settings.data_cutoff
+    dados = carregar_dados_aurora(configuracao.diretorio_dados)
+    relatorio = validar_dados_aurora(
+        dados, data_referencia=configuracao.data_referencia, data_limite=configuracao.data_limite
     )
 
-    print(f"base: {settings.data_dir}")
-    print(f"hash: {data.content_hash}")
-    for name, count in report.row_counts.items():
-        print(f"  {name}: {count} linhas")
-    summary = report.summary()
+    print(f"base: {configuracao.diretorio_dados}")
+    print(f"hash: {dados.hash_conteudo}")
+    for nome, quantidade in relatorio.contagens.items():
+        print(f"  {nome}: {quantidade} linhas")
+    resumo = relatorio.resumo()
     print(
-        f"erros: {summary['errors']} | avisos: {summary['warnings']} | "
-        f"observacoes: {summary['notes']}"
+        f"erros: {resumo['erros']} | avisos: {resumo['avisos']} | "
+        f"observacoes: {resumo['observacoes']}"
     )
-    for issue in report.issues:
-        print(f"  [{issue.severity}] {issue.code}: {issue.detail}")
+    for ocorrencia in relatorio.ocorrencias:
+        print(f"  [{ocorrencia.severidade}] {ocorrencia.codigo}: {ocorrencia.detalhe}")
 
-    return 1 if report.errors else 0
+    return 1 if relatorio.erros else 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(_main())
+    raise SystemExit(_principal())
