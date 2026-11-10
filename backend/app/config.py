@@ -17,41 +17,41 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-BACKEND_DIR = Path(__file__).resolve().parents[1]  # backend/
-PROJECT_ROOT = BACKEND_DIR.parent  # raiz do repositório
+DIRETORIO_BACKEND = Path(__file__).resolve().parents[1]  # backend/
+RAIZ_PROJETO = DIRETORIO_BACKEND.parent  # raiz do repositório
 
-load_dotenv(BACKEND_DIR / ".env", override=False)
+load_dotenv(DIRETORIO_BACKEND / ".env", override=False)
 
 
 @dataclass(frozen=True)
-class Settings:
+class Configuracao:
     """Parâmetros de execução da API."""
 
-    as_of_date: date
-    data_cutoff: date
-    data_dir: Path
-    cors_origins: tuple[str, ...]
-    deepseek_api_key: str | None
-    deepseek_model: str
-    deepseek_timeout_ms: int
+    data_referencia: date
+    data_limite: date
+    diretorio_dados: Path
+    origens_cors: tuple[str, ...]
+    chave_deepseek: str | None
+    modelo_deepseek: str
+    tempo_limite_deepseek_ms: int
 
 
-def _split_csv(value: str) -> tuple[str, ...]:
-    return tuple(item.strip() for item in value.split(",") if item.strip())
+def _dividir_lista(valor: str) -> tuple[str, ...]:
+    return tuple(item.strip() for item in valor.split(",") if item.strip())
 
 
-def load_settings() -> Settings:
-    return Settings(
+def carregar_configuracao() -> Configuracao:
+    return Configuracao(
         # Manhã da demo: segunda-feira, 02/11/2026.
-        as_of_date=date(2026, 11, 2),
+        data_referencia=date(2026, 11, 2),
         # Último dia com vendas na base.
-        data_cutoff=date(2026, 11, 1),
-        data_dir=PROJECT_ROOT / "dados" / "desafio-2-dashboards",
-        cors_origins=_split_csv(os.getenv("CORS_ORIGINS", "http://localhost:3000")),
-        deepseek_api_key=os.getenv("DEEPSEEK_API_KEY") or None,
-        deepseek_model=os.getenv("DEEPSEEK_MODEL", "deepseek-chat"),
-        deepseek_timeout_ms=int(os.getenv("DEEPSEEK_TIMEOUT_MS", "15000")),
+        data_limite=date(2026, 11, 1),
+        diretorio_dados=RAIZ_PROJETO / "dados" / "desafio-2-dashboards",
+        origens_cors=_dividir_lista(os.getenv("CORS_ORIGINS", "http://localhost:3000")),
+        chave_deepseek=os.getenv("DEEPSEEK_API_KEY") or None,
+        modelo_deepseek=os.getenv("DEEPSEEK_MODEL", "deepseek-chat"),
+        tempo_limite_deepseek_ms=int(os.getenv("DEEPSEEK_TIMEOUT_MS", "15000")),
     )
 
 
-settings = load_settings()
+configuracao = carregar_configuracao()

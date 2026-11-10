@@ -11,40 +11,40 @@ from __future__ import annotations
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
-from app.config import settings
+from app.config import configuracao
 
-router = APIRouter(prefix="/api", tags=["health"])
-
-
-class ValidationSummary(BaseModel):
-    errors: int
-    warnings: int
-    notes: int
+router = APIRouter(prefix="/api", tags=["saude"])
 
 
-class HealthResponse(BaseModel):
-    status: str
-    as_of_date: str
-    data_cutoff: str
-    data_dir_found: bool
-    data_loaded: bool
-    data_hash: str | None
-    row_counts: dict[str, int]
-    validation: ValidationSummary | None
+class ResumoValidacao(BaseModel):
+    erros: int
+    avisos: int
+    observacoes: int
 
 
-@router.get("/health", response_model=HealthResponse)
-def health(request: Request) -> HealthResponse:
-    data = getattr(request.app.state, "aurora", None)
-    report = getattr(request.app.state, "validation", None)
+class RespostaSaude(BaseModel):
+    situacao: str
+    data_referencia: str
+    data_limite: str
+    diretorio_encontrado: bool
+    dados_carregados: bool
+    hash_base: str | None
+    contagens: dict[str, int]
+    validacao: ResumoValidacao | None
 
-    return HealthResponse(
-        status="ok" if data is not None else "degraded",
-        as_of_date=settings.as_of_date.isoformat(),
-        data_cutoff=settings.data_cutoff.isoformat(),
-        data_dir_found=settings.data_dir.is_dir(),
-        data_loaded=data is not None,
-        data_hash=data.content_hash if data is not None else None,
-        row_counts=report.row_counts if report is not None else {},
-        validation=ValidationSummary(**report.summary()) if report is not None else None,
+
+@router.get("/health", response_model=RespostaSaude)
+def saude(requisicao: Request) -> RespostaSaude:
+    dados = getattr(requisicao.app.state, "dados", None)
+    relatorio = getattr(requisicao.app.state, "validacao", None)
+
+    return RespostaSaude(
+        situacao="ok" if dados is not None else "degraded",
+        data_referencia=configuracao.data_referencia.isoformat(),
+        data_limite=configuracao.data_limite.isoformat(),
+        diretorio_encontrado=configuracao.diretorio_dados.is_dir(),
+        dados_carregados=dados is not None,
+        hash_base=dados.hash_conteudo if dados is not None else None,
+        contagens=relatorio.contagens if relatorio is not None else {},
+        validacao=ResumoValidacao(**relatorio.resumo()) if relatorio is not None else None,
     )

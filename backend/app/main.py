@@ -16,30 +16,30 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import settings
-from app.data.loader import load_aurora_data
-from app.data.validation import ensure_valid, validate_aurora_data
+from app.config import configuracao
+from app.data.loader import carregar_dados_aurora
+from app.data.validation import garantir_validade, validar_dados_aurora
 from app.routes import health
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    data = load_aurora_data(settings.data_dir)
-    report = validate_aurora_data(
-        data, as_of_date=settings.as_of_date, data_cutoff=settings.data_cutoff
+async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
+    dados = carregar_dados_aurora(configuracao.diretorio_dados)
+    relatorio = validar_dados_aurora(
+        dados, data_referencia=configuracao.data_referencia, data_limite=configuracao.data_limite
     )
-    ensure_valid(report)
+    garantir_validade(relatorio)
 
-    app.state.aurora = data
-    app.state.validation = report
+    app.state.dados = dados
+    app.state.validacao = relatorio
     yield
 
 
-app = FastAPI(title="Aurora Insights API", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="Aurora Insights API", version="0.2.0", lifespan=ciclo_de_vida)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=list(settings.cors_origins),
+    allow_origins=list(configuracao.origens_cors),
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )

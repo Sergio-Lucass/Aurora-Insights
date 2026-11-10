@@ -17,41 +17,41 @@ from pathlib import Path
 
 import pandas as pd
 
-ENCODING = "utf-8"
+CODIFICACAO = "utf-8"
 
 
-class DataLoadError(RuntimeError):
+class ErroDeCarga(RuntimeError):
     """A base não pôde ser lida com a estrutura esperada."""
 
 
 @dataclass(frozen=True)
-class FileSpec:
+class EspecificacaoArquivo:
     """Estrutura esperada de um arquivo da base."""
 
-    filename: str
-    table: str
-    columns: tuple[str, ...]
-    key: tuple[str, ...]
-    dates: tuple[str, ...] = ()
-    integers: tuple[str, ...] = ()
-    floats: tuple[str, ...] = ()
-    nullable: tuple[str, ...] = ()
+    nome_arquivo: str
+    tabela: str
+    colunas: tuple[str, ...]
+    chave: tuple[str, ...]
+    datas: tuple[str, ...] = ()
+    inteiros: tuple[str, ...] = ()
+    decimais: tuple[str, ...] = ()
+    opcionais: tuple[str, ...] = ()
 
     @property
-    def text_columns(self) -> tuple[str, ...]:
-        converted = set(self.dates) | set(self.integers) | set(self.floats)
-        return tuple(column for column in self.columns if column not in converted)
+    def colunas_texto(self) -> tuple[str, ...]:
+        convertido = set(self.datas) | set(self.inteiros) | set(self.decimais)
+        return tuple(coluna for coluna in self.colunas if coluna not in convertido)
 
     @property
-    def required_columns(self) -> tuple[str, ...]:
-        return tuple(column for column in self.columns if column not in self.nullable)
+    def colunas_obrigatorias(self) -> tuple[str, ...]:
+        return tuple(coluna for coluna in self.colunas if coluna not in self.opcionais)
 
 
-FILE_SPECS: tuple[FileSpec, ...] = (
-    FileSpec(
-        filename="lojas.csv",
-        table="lojas",
-        columns=(
+ARQUIVOS_ESPERADOS: tuple[EspecificacaoArquivo, ...] = (
+    EspecificacaoArquivo(
+        nome_arquivo="lojas.csv",
+        tabela="lojas",
+        colunas=(
             "loja_id",
             "nome",
             "cidade",
@@ -65,13 +65,13 @@ FILE_SPECS: tuple[FileSpec, ...] = (
             "inauguracao",
             "abre_domingo",
         ),
-        key=("loja_id",),
-        dates=("inauguracao",),
+        chave=("loja_id",),
+        datas=("inauguracao",),
     ),
-    FileSpec(
-        filename="vendedores.csv",
-        table="vendedores",
-        columns=(
+    EspecificacaoArquivo(
+        nome_arquivo="vendedores.csv",
+        tabela="vendedores",
+        colunas=(
             "vendedor_id",
             "nome",
             "loja_id",
@@ -79,55 +79,55 @@ FILE_SPECS: tuple[FileSpec, ...] = (
             "data_admissao",
             "data_desligamento",
         ),
-        key=("vendedor_id",),
-        dates=("data_admissao", "data_desligamento"),
-        nullable=("data_desligamento",),
+        chave=("vendedor_id",),
+        datas=("data_admissao", "data_desligamento"),
+        opcionais=("data_desligamento",),
     ),
-    FileSpec(
-        filename="usuarios.csv",
-        table="usuarios",
-        columns=("usuario_id", "nome", "papel", "escopo", "vendedor_id", "whatsapp", "email"),
-        key=("usuario_id",),
-        nullable=("vendedor_id",),
+    EspecificacaoArquivo(
+        nome_arquivo="usuarios.csv",
+        tabela="usuarios",
+        colunas=("usuario_id", "nome", "papel", "escopo", "vendedor_id", "whatsapp", "email"),
+        chave=("usuario_id",),
+        opcionais=("vendedor_id",),
     ),
-    FileSpec(
-        filename="vendas_diarias_vendedor.csv",
-        table="vendas_diarias_vendedor",
-        columns=("data", "loja_id", "vendedor_id", "valor_vendido", "vendas", "pecas", "atendimentos"),
-        key=("data", "vendedor_id"),
-        dates=("data",),
-        integers=("vendas", "pecas", "atendimentos"),
-        floats=("valor_vendido",),
+    EspecificacaoArquivo(
+        nome_arquivo="vendas_diarias_vendedor.csv",
+        tabela="vendas_diarias_vendedor",
+        colunas=("data", "loja_id", "vendedor_id", "valor_vendido", "vendas", "pecas", "atendimentos"),
+        chave=("data", "vendedor_id"),
+        datas=("data",),
+        inteiros=("vendas", "pecas", "atendimentos"),
+        decimais=("valor_vendido",),
     ),
-    FileSpec(
-        filename="metas_loja.csv",
-        table="metas_loja",
-        columns=("loja_id", "mes", "meta_valor"),
-        key=("loja_id", "mes"),
-        floats=("meta_valor",),
+    EspecificacaoArquivo(
+        nome_arquivo="metas_loja.csv",
+        tabela="metas_loja",
+        colunas=("loja_id", "mes", "meta_valor"),
+        chave=("loja_id", "mes"),
+        decimais=("meta_valor",),
     ),
-    FileSpec(
-        filename="metas_vendedor.csv",
-        table="metas_vendedor",
-        columns=("vendedor_id", "loja_id", "mes", "dias_escalados", "meta_valor"),
-        key=("vendedor_id", "mes"),
-        integers=("dias_escalados",),
-        floats=("meta_valor",),
+    EspecificacaoArquivo(
+        nome_arquivo="metas_vendedor.csv",
+        tabela="metas_vendedor",
+        colunas=("vendedor_id", "loja_id", "mes", "dias_escalados", "meta_valor"),
+        chave=("vendedor_id", "mes"),
+        inteiros=("dias_escalados",),
+        decimais=("meta_valor",),
     ),
-    FileSpec(
-        filename="vendas_loja_ano_anterior.csv",
-        table="vendas_loja_ano_anterior",
-        columns=("data", "loja_id", "valor_vendido", "vendas", "pecas"),
-        key=("data", "loja_id"),
-        dates=("data",),
-        integers=("vendas", "pecas"),
-        floats=("valor_vendido",),
+    EspecificacaoArquivo(
+        nome_arquivo="vendas_loja_ano_anterior.csv",
+        tabela="vendas_loja_ano_anterior",
+        colunas=("data", "loja_id", "valor_vendido", "vendas", "pecas"),
+        chave=("data", "loja_id"),
+        datas=("data",),
+        inteiros=("vendas", "pecas"),
+        decimais=("valor_vendido",),
     ),
 )
 
 
 @dataclass(frozen=True)
-class AuroraData:
+class DadosAurora:
     """Base da Aurora já convertida.
 
     Os DataFrames são tratados como somente leitura: a carga acontece uma vez e
@@ -141,9 +141,9 @@ class AuroraData:
     metas_loja: pd.DataFrame
     metas_vendedor: pd.DataFrame
     vendas_loja_ano_anterior: pd.DataFrame
-    content_hash: str
+    hash_conteudo: str
 
-    def tables(self) -> dict[str, pd.DataFrame]:
+    def tabelas(self) -> dict[str, pd.DataFrame]:
         return {
             "lojas": self.lojas,
             "vendedores": self.vendedores,
@@ -155,104 +155,104 @@ class AuroraData:
         }
 
 
-def load_aurora_data(data_dir: Path) -> AuroraData:
+def carregar_dados_aurora(diretorio_dados: Path) -> DadosAurora:
     """Lê e valida a estrutura dos sete arquivos da base."""
-    if not data_dir.is_dir():
-        raise DataLoadError(f"diretório da base não encontrado: {data_dir}")
+    if not diretorio_dados.is_dir():
+        raise ErroDeCarga(f"diretório da base não encontrado: {diretorio_dados}")
 
-    frames: dict[str, pd.DataFrame] = {}
-    digests: list[str] = []
+    quadros: dict[str, pd.DataFrame] = {}
+    resumos: list[str] = []
 
-    for spec in FILE_SPECS:
-        path = data_dir / spec.filename
-        if not path.is_file():
-            raise DataLoadError(f"arquivo da base não encontrado: {path}")
+    for especificacao in ARQUIVOS_ESPERADOS:
+        caminho = diretorio_dados / especificacao.nome_arquivo
+        if not caminho.is_file():
+            raise ErroDeCarga(f"arquivo da base não encontrado: {caminho}")
 
-        digests.append(hashlib.sha256(path.read_bytes()).hexdigest())
+        resumos.append(hashlib.sha256(caminho.read_bytes()).hexdigest())
 
-        frame = pd.read_csv(path, dtype=str, encoding=ENCODING)
-        _check_columns(spec, frame)
-        frame = frame.apply(
-            lambda column: column.str.strip() if column.dtype == object else column
+        quadro = pd.read_csv(caminho, dtype=str, encoding=CODIFICACAO)
+        _verificar_colunas(especificacao, quadro)
+        quadro = quadro.apply(
+            lambda coluna: coluna.str.strip() if coluna.dtype == object else coluna
         )
-        _check_keys(spec, frame)
-        frames[spec.table] = _convert(spec, frame)
+        _verificar_chave(especificacao, quadro)
+        quadros[especificacao.tabela] = _converter(especificacao, quadro)
 
-    content_hash = hashlib.sha256("".join(digests).encode(ENCODING)).hexdigest()[:16]
+    hash_conteudo = hashlib.sha256("".join(resumos).encode(CODIFICACAO)).hexdigest()[:16]
 
-    return AuroraData(
-        lojas=frames["lojas"],
-        vendedores=frames["vendedores"],
-        usuarios=frames["usuarios"],
-        vendas_diarias_vendedor=frames["vendas_diarias_vendedor"],
-        metas_loja=frames["metas_loja"],
-        metas_vendedor=frames["metas_vendedor"],
-        vendas_loja_ano_anterior=frames["vendas_loja_ano_anterior"],
-        content_hash=content_hash,
+    return DadosAurora(
+        lojas=quadros["lojas"],
+        vendedores=quadros["vendedores"],
+        usuarios=quadros["usuarios"],
+        vendas_diarias_vendedor=quadros["vendas_diarias_vendedor"],
+        metas_loja=quadros["metas_loja"],
+        metas_vendedor=quadros["metas_vendedor"],
+        vendas_loja_ano_anterior=quadros["vendas_loja_ano_anterior"],
+        hash_conteudo=hash_conteudo,
     )
 
 
-def _check_columns(spec: FileSpec, frame: pd.DataFrame) -> None:
-    missing = [column for column in spec.columns if column not in frame.columns]
-    unexpected = [column for column in frame.columns if column not in spec.columns]
-    if missing or unexpected:
+def _verificar_colunas(especificacao: EspecificacaoArquivo, quadro: pd.DataFrame) -> None:
+    faltando = [coluna for coluna in especificacao.colunas if coluna not in quadro.columns]
+    inesperadas = [coluna for coluna in quadro.columns if coluna not in especificacao.colunas]
+    if faltando or inesperadas:
         parts = []
-        if missing:
-            parts.append(f"faltando {', '.join(missing)}")
-        if unexpected:
-            parts.append(f"inesperadas {', '.join(unexpected)}")
-        raise DataLoadError(f"{spec.filename}: colunas divergentes ({'; '.join(parts)})")
+        if faltando:
+            parts.append(f"faltando {', '.join(faltando)}")
+        if inesperadas:
+            parts.append(f"inesperadas {', '.join(inesperadas)}")
+        raise ErroDeCarga(f"{especificacao.nome_arquivo}: colunas divergentes ({'; '.join(parts)})")
 
 
-def _check_keys(spec: FileSpec, frame: pd.DataFrame) -> None:
-    duplicated = int(frame.duplicated(subset=list(spec.key)).sum())
-    if duplicated:
-        key = ", ".join(spec.key)
-        raise DataLoadError(f"{spec.filename}: {duplicated} chave(s) duplicada(s) em ({key})")
+def _verificar_chave(especificacao: EspecificacaoArquivo, quadro: pd.DataFrame) -> None:
+    duplicadas = int(quadro.duplicated(subset=list(especificacao.chave)).sum())
+    if duplicadas:
+        chave = ", ".join(especificacao.chave)
+        raise ErroDeCarga(f"{especificacao.nome_arquivo}: {duplicadas} chave(s) duplicada(s) em ({chave})")
 
 
-def _convert(spec: FileSpec, frame: pd.DataFrame) -> pd.DataFrame:
-    converted = frame.copy()
+def _converter(especificacao: EspecificacaoArquivo, quadro: pd.DataFrame) -> pd.DataFrame:
+    convertido = quadro.copy()
 
-    for column in spec.dates:
+    for coluna in especificacao.datas:
         try:
-            converted[column] = pd.to_datetime(
-                converted[column], format="%Y-%m-%d", errors="raise"
+            convertido[coluna] = pd.to_datetime(
+                convertido[coluna], format="%Y-%m-%d", errors="raise"
             )
         except (TypeError, ValueError) as error:
-            raise DataLoadError(
-                f"{spec.filename}: coluna '{column}' não é data AAAA-MM-DD válida ({error})"
+            raise ErroDeCarga(
+                f"{especificacao.nome_arquivo}: coluna '{coluna}' não é data AAAA-MM-DD válida ({error})"
             ) from error
 
-    for column in spec.integers:
-        converted[column] = _to_numeric(spec, converted[column], column, integer=True)
+    for coluna in especificacao.inteiros:
+        convertido[coluna] = _converter_numero(especificacao, convertido[coluna], coluna, inteiro=True)
 
-    for column in spec.floats:
-        converted[column] = _to_numeric(spec, converted[column], column, integer=False)
+    for coluna in especificacao.decimais:
+        convertido[coluna] = _converter_numero(especificacao, convertido[coluna], coluna, inteiro=False)
 
-    for column in spec.required_columns:
-        empty = int(converted[column].isna().sum())
-        if empty:
-            raise DataLoadError(f"{spec.filename}: coluna '{column}' tem {empty} valor(es) vazio(s)")
+    for coluna in especificacao.colunas_obrigatorias:
+        vazios = int(convertido[coluna].isna().sum())
+        if vazios:
+            raise ErroDeCarga(f"{especificacao.nome_arquivo}: coluna '{coluna}' tem {vazios} valor(es) vazio(s)")
 
-    for column in spec.integers:
-        converted[column] = converted[column].astype("int64")
+    for coluna in especificacao.inteiros:
+        convertido[coluna] = convertido[coluna].astype("int64")
 
-    return converted
+    return convertido
 
 
-def _to_numeric(spec: FileSpec, series: pd.Series, column: str, *, integer: bool) -> pd.Series:
+def _converter_numero(especificacao: EspecificacaoArquivo, serie: pd.Series, coluna: str, *, inteiro: bool) -> pd.Series:
     try:
-        values = pd.to_numeric(series, errors="raise")
+        valores = pd.to_numeric(serie, errors="raise")
     except (TypeError, ValueError) as error:
-        raise DataLoadError(
-            f"{spec.filename}: coluna '{column}' tem valor não numérico ({error})"
+        raise ErroDeCarga(
+            f"{especificacao.nome_arquivo}: coluna '{coluna}' tem valor não numérico ({error})"
         ) from error
 
-    if not integer:
-        return values.astype("float64")
+    if not inteiro:
+        return valores.astype("float64")
 
-    with_value = values.dropna()
-    if not (with_value % 1 == 0).all():
-        raise DataLoadError(f"{spec.filename}: coluna '{column}' deveria conter apenas inteiros")
-    return values.astype("Int64")
+    com_valor = valores.dropna()
+    if not (com_valor % 1 == 0).all():
+        raise ErroDeCarga(f"{especificacao.nome_arquivo}: coluna '{coluna}' deveria conter apenas inteiros")
+    return valores.astype("Int64")
