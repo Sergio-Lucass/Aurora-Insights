@@ -1,4 +1,4 @@
-# segredos
+# segredos — a chave da DeepSeek fica em backend/.env, nunca no repositório
 .env
 .env.*
 !.env.example
