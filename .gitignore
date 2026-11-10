@@ -18,5 +18,7 @@ Thumbs.db
 
 # Extensões e configurações de agentes locais. Tudo será relatado em prompts.
 .dscode/ 
+# Essa pasta é apenas para a leitura dos resultados, eles não serão publicados.
+resultados/
  
 
