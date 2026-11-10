@@ -23,7 +23,8 @@ from datetime import date, timedelta
 from typing import Any
 
 from app.data.loader import DadosAurora
-from app.services import metricas
+from app.erros import MesForaDaBase
+from app.services import metricas, rankings
 from app.services.formatacao import formatar_moeda, formatar_percentual
 from app.services.perfis import Perfil
 
@@ -43,7 +44,9 @@ def validar_mes(dados: DadosAurora, mes: str) -> None:
     meses = set(dados.metas_loja["mes"].unique())
     if mes not in meses:
         disponiveis = ", ".join(sorted(meses))
-        raise ValueError(f"mês fora da base: {mes!r}. Disponíveis: {disponiveis}.")
+        raise MesForaDaBase(
+            f"mês fora da base: {mes!r}. Disponíveis: {disponiveis}."
+        )
 
 
 def montar_painel(
@@ -69,10 +72,10 @@ def montar_painel(
     meta = metricas.meta_do_escopo(dados, mes, lojas=lojas_do_recorte)
     atingimento = metricas.atingimento(totais.valor_vendido, meta)
 
-    # O ranking é a base de destaques e alertas. Para rede e regional ele é de
-    # lojas; para a loja, de vendedores (o gerente fica de fora porque não tem
-    # meta individual).
-    ranking = _montar_ranking(dados, perfil, mes, data_limite)
+    # O ranking é delegado ao construtor do tipo de escopo: lojas para rede e
+    # regional, vendedores para loja única. A escolha é polimórfica, não um `if`
+    # aqui dentro (ver `app/services/rankings.py`).
+    ranking = rankings.construir_ranking(dados, perfil, mes, data_limite)
 
     comparacoes = _montar_comparacoes(
         dados, perfil, mes, data_limite, bool(periodo["parcial"])
@@ -85,14 +88,9 @@ def montar_painel(
     alertas = _montar_alertas(ranking, periodo)
 
     return {
-        "perfil": {
-            "identificador": perfil.identificador,
-            "usuario_id": perfil.usuario_id,
-            "nome": perfil.nome,
-            "papel": perfil.papel,
-            "escopo": perfil.escopo,
-            "vendedor_id": perfil.vendedor_id,
-        },
+        # `Perfil.como_dicionario()` é a única definição dos campos públicos do
+        # perfil: a rota /api/profiles usa a mesma função.
+        "perfil": perfil.como_dicionario(),
         "escopo": {
             "tipo": perfil.tipo_escopo,
             "valor": perfil.escopo,
@@ -195,65 +193,6 @@ def _montar_indicadores(totais: metricas.Indicadores) -> list[dict[str, object]]
             "unidade": "fracao",
             "formula": "vendas ÷ atendimentos",
         },
-    ]
-
-
-def _montar_ranking(
-    dados: DadosAurora, perfil: Perfil, mes: str, data_limite: date
-) -> list[dict[str, object]]:
-    """Ranking de lojas (rede/regional) ou de vendedores (loja).
-
-    Para a loja, só entram vendedores com meta individual. O gerente vende, mas
-    não tem meta; incluí-lo no ranking de atingimento misturaria conceitos.
-    """
-    if perfil.tipo_escopo in ("rede", "regional", "lojas"):
-        linhas = metricas.por_loja(dados, mes, data_limite)
-        if perfil.tipo_escopo in ("regional", "lojas"):
-            permitidas = set(perfil.lojas)
-            linhas = [linha for linha in linhas if linha["loja_id"] in permitidas]
-        linhas = [linha for linha in linhas if linha["atingimento"] is not None]
-        linhas.sort(
-            key=lambda linha: (linha["atingimento"], linha["valor_vendido"]),
-            reverse=True,
-        )
-        return [
-            {
-                "posicao": posicao,
-                "tipo": "loja",
-                "referencia": linha["loja_id"],
-                "nome": linha["nome"],
-                "valor_vendido": linha["valor_vendido"],
-                "meta_valor": linha["meta_valor"],
-                "atingimento": linha["atingimento"],
-                "dias_com_dados": linha["dias_com_dados"],
-                "dias_escalados": None,
-            }
-            for posicao, linha in enumerate(linhas, start=1)
-        ]
-
-    linhas = metricas.por_vendedor(dados, perfil.lojas[0], mes, data_limite)
-    linhas = [
-        linha
-        for linha in linhas
-        if linha["cargo"] == "vendedor" and linha["meta_valor"] is not None
-    ]
-    linhas.sort(
-        key=lambda linha: (linha["atingimento"], linha["valor_vendido"]),
-        reverse=True,
-    )
-    return [
-        {
-            "posicao": posicao,
-            "tipo": "vendedor",
-            "referencia": linha["vendedor_id"],
-            "nome": linha["nome"],
-            "valor_vendido": linha["valor_vendido"],
-            "meta_valor": linha["meta_valor"],
-            "atingimento": linha["atingimento"],
-            "dias_com_dados": linha["dias_com_dados"],
-            "dias_escalados": linha["dias_escalados"],
-        }
-        for posicao, linha in enumerate(linhas, start=1)
     ]
 
 

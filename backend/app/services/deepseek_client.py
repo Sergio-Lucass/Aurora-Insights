@@ -11,8 +11,11 @@ O endpoint é o compatível com OpenAI: `POST /chat/completions`.
 from __future__ import annotations
 
 import json
+from typing import Protocol
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+from app.erros import ErroDeIA
 
 URL_DEEPSEEK = "https://api.deepseek.com/chat/completions"
 
@@ -21,8 +24,23 @@ URL_DEEPSEEK = "https://api.deepseek.com/chat/completions"
 TENTATIVAS = 2
 
 
-class ErroDeepSeek(Exception):
-    """Falha controlada na chamada da IA (o chamador decide usar fallback)."""
+class ClienteDeIA(Protocol):
+    """Contrato mínimo do cliente de IA.
+
+    Fica ao lado da implementação concreta, e não no serviço que a consome:
+    assim o fake de teste e o cliente real cumprem o mesmo contrato sem que
+    ``provedores`` precise importar ``insights`` (o que criaria ciclo).
+    """
+
+    def consultar(self, mensagens: list[dict[str, str]]) -> str: ...
+
+
+class ErroDeepSeek(ErroDeIA):
+    """Falha controlada na chamada da IA (o chamador decide usar fallback).
+
+    Herda de ``ErroDeIA`` para que o handler global reconheça o erro como falha
+    de integração (503), sem que ``app/erros.py`` precise importar este módulo.
+    """
 
 
 class _ErroTransitorio(Exception):

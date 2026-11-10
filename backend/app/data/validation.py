@@ -23,6 +23,7 @@ from typing import Literal
 import pandas as pd
 
 from app.data.loader import DadosAurora, carregar_dados_aurora
+from app.erros import ErroDeAplicacao
 
 Severidade = Literal["erro", "aviso", "observacao"]
 
@@ -45,8 +46,14 @@ TOLERANCIA_META = 0.05
 PADRAO_MES = re.compile(r"^\d{4}-\d{2}$")
 
 
-class ErroDeValidacao(RuntimeError):
-    """A base carregada não passou nas verificações obrigatórias."""
+class ErroDeValidacao(ErroDeAplicacao, RuntimeError):
+    """A base carregada não passou nas verificações obrigatórias.
+
+    Entra na hierarquia de ``ErroDeAplicacao`` (503, dados indisponíveis) para
+    que o handler global saiba respondê-la caso seja levantada em tempo de
+    requisição, e mantém ``RuntimeError`` como base para não quebrar nenhum
+    ``except`` anterior.
+    """
 
 
 @dataclass(frozen=True)
