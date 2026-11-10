@@ -24,6 +24,7 @@ from typing import Any
 
 from app.data.loader import DadosAurora
 from app.services import metricas
+from app.services.formatacao import formatar_moeda, formatar_percentual
 from app.services.perfis import Perfil
 
 # Limites de leitura usados nos destaques e alertas. São decisões de produto,
@@ -451,11 +452,11 @@ def _montar_destaques(
 
 def _descricao_destaque(tipo: str, item: dict[str, object]) -> str:
     """Texto determinístico do destaque; nenhuma IA participa desta frase."""
-    percentual = _formatar_percentual(item["atingimento"])
+    percentual = formatar_percentual(item["atingimento"])
     if tipo == "positivo":
         return (
             f"{item['nome']} está em {percentual} da meta, "
-            f"com {_formatar_moeda(item['valor_vendido'])} vendidos."
+            f"com {formatar_moeda(item['valor_vendido'])} vendidos."
         )
 
     meta = item["meta_valor"]
@@ -466,7 +467,7 @@ def _descricao_destaque(tipo: str, item: dict[str, object]) -> str:
     )
     return (
         f"{item['nome']} está em {percentual} da meta; "
-        f"faltam {_formatar_moeda(falta)}."
+        f"faltam {formatar_moeda(falta)}."
     )
 
 
@@ -510,8 +511,8 @@ def _montar_alertas(
                 "tipo": "abaixo_da_meta",
                 "mensagem": (
                     f"{item['nome']} está em "
-                    f"{_formatar_percentual(item['atingimento'])} da meta; "
-                    f"faltam {_formatar_moeda(falta)}."
+                    f"{formatar_percentual(item['atingimento'])} da meta; "
+                    f"faltam {formatar_moeda(falta)}."
                 ),
                 "referencia": item["referencia"],
                 "falta_para_meta": round(falta, 2) if falta is not None else None,
@@ -642,16 +643,4 @@ def _variacao(atual: float, anterior: float) -> float | None:
     return round(atual / anterior - 1, metricas.CASAS_PROPORCAO)
 
 
-def _formatar_moeda(valor: float | None) -> str:
-    """Formata 326697.48 como R$ 326.697,48 (padrão brasileiro)."""
-    if valor is None:
-        return "sem valor"
-    texto = f"{float(valor):,.2f}"
-    return "R$ " + texto.replace(",", "X").replace(".", ",").replace("X", ".")
 
-
-def _formatar_percentual(valor: float | None) -> str:
-    """Formata 0.9638 como 96,4%."""
-    if valor is None:
-        return "sem meta"
-    return f"{float(valor) * 100:.1f}%".replace(".", ",")

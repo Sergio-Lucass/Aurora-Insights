@@ -19,7 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import configuracao
 from app.data.loader import carregar_dados_aurora
 from app.data.validation import garantir_validade, validar_dados_aurora
-from app.routes import dashboards, health
+from app.routes import dashboards, health, insights
 
 
 @asynccontextmanager
@@ -35,7 +35,7 @@ async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="Aurora Insights API", version="0.3.0", lifespan=ciclo_de_vida)
+app = FastAPI(title="Aurora Insights API", version="0.4.0", lifespan=ciclo_de_vida)
 
 app.add_middleware(
     CORSMiddleware,
@@ -46,3 +46,4 @@ app.add_middleware(
 
 app.include_router(health.router)
 app.include_router(dashboards.router)
+app.include_router(insights.router)
