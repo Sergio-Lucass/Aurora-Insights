@@ -108,6 +108,45 @@ def totais(
     )
 
 
+def resumo_do_periodo(
+    dados: DadosAurora,
+    mes: str,
+    data_limite: date,
+    *,
+    lojas: Sequence[str] | None = None,
+) -> dict[str, object]:
+    """Metadados do recorte: período, dias com dados e se o mês está parcial.
+
+    `dias_com_dados` é o número de datas distintas com venda no escopo. Em
+    outubro o valor é 31; em novembro, 1. O campo `parcial` é o que impede o
+    frontend de ler um mês aberto como se estivesse fechado.
+    """
+    inicio, fim, parcial = _limites_do_mes(mes, data_limite)
+    recorte = _recorte(dados, mes, data_limite, lojas)
+    return {
+        "mes": mes,
+        "inicio": inicio.date().isoformat(),
+        "fim": fim.date().isoformat(),
+        "dias_com_dados": int(recorte["data"].nunique()),
+        "dias_no_mes": int(pd.Period(mes, freq="M").days_in_month),
+        "parcial": parcial,
+    }
+
+
+def meta_do_escopo(
+    dados: DadosAurora, mes: str, *, lojas: Sequence[str] | None = None
+) -> float:
+    """Soma das metas das lojas do escopo no mês.
+
+    A soma é feita por loja, nunca por linha de venda: repetir a meta em cada
+    dia-vendedor multiplicaria o valor pelo número de registros da loja.
+    """
+    metas = dados.metas_loja[dados.metas_loja["mes"] == mes]
+    if lojas is not None:
+        metas = metas[metas["loja_id"].isin(list(lojas))]
+    return _arredondar(float(metas["meta_valor"].sum()))
+
+
 def por_loja(dados: DadosAurora, mes: str, data_limite: date) -> list[dict[str, object]]:
     """Uma linha por loja com dados no mês, com meta, atingimento e dias cobertos."""
     _, _, parcial = _limites_do_mes(mes, data_limite)
@@ -333,16 +372,50 @@ def comparar_ano_anterior(
                 "valor_atual": valor_atual,
                 "valor_anterior": valor_anterior,
                 "variacao": variacao,
+                # Volume e preço médio também são comparados: o dicionário diz
+                # que a base anterior não tem atendimentos, mas tem vendas e
+                # peças. Auditoria de volume é o que evita ler só o valor.
+                "vendas_atual": int(registro.vendas_atual),
+                "pecas_atual": int(registro.pecas_atual),
+                "vendas_anterior": (
+                    None
+                    if pd.isna(registro.vendas_anterior)
+                    else int(registro.vendas_anterior)
+                ),
+                "pecas_anterior": (
+                    None
+                    if pd.isna(registro.pecas_anterior)
+                    else int(registro.pecas_anterior)
+                ),
                 "ticket_medio_atual": _dividir(valor_atual, registro.vendas_atual),
                 "ticket_medio_anterior": (
                     None
                     if pd.isna(registro.valor_anterior)
                     else _dividir(registro.valor_anterior, registro.vendas_anterior)
                 ),
+                "preco_medio_atual": _dividir(valor_atual, registro.pecas_atual),
+                "preco_medio_anterior": (
+                    None
+                    if pd.isna(registro.valor_anterior)
+                    else _dividir(registro.valor_anterior, registro.pecas_anterior)
+                ),
                 "parcial": parcial,
             }
         )
     return linhas
+
+
+def mes_padrao(data_limite: date) -> str:
+    """Último mês completo antes (ou igual a) da data limite.
+
+    A demo é a manhã de 02/11/2026, com dados até 01/11. O último mês fechado é
+    outubro; novembro tem só um dia e é sempre apresentado como parcial.
+    """
+    primeiro_dia = data_limite.replace(day=1)
+    ultimo_dia = (primeiro_dia + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+    if data_limite == ultimo_dia:
+        return data_limite.strftime("%Y-%m")
+    return (primeiro_dia - timedelta(days=1)).strftime("%Y-%m")
 
 
 def _limites_do_mes(mes: str, data_limite: date) -> tuple[pd.Timestamp, pd.Timestamp, bool]:
