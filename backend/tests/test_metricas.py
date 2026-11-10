@@ -159,6 +159,23 @@ def test_comparacao_alinhada_por_dia_da_semana(dados: DadosAurora) -> None:
     assert valor_atual / valor_anterior - 1 == pytest.approx(0.0291, abs=1e-4)
 
 
+def test_comparacao_traz_volume_e_preco(dados: DadosAurora) -> None:
+    """A base anterior tem vendas e peças; a comparação não pode esconder isso."""
+    comparacao = metricas.comparar_ano_anterior(dados, MES, DATA_LIMITE)
+    l004 = next(linha for linha in comparacao if linha["loja_id"] == "L004")
+
+    assert l004["vendas_atual"] > 0
+    assert l004["pecas_atual"] > 0
+    assert l004["vendas_anterior"] > 0
+    assert l004["pecas_anterior"] > 0
+    assert l004["preco_medio_atual"] == pytest.approx(
+        l004["valor_atual"] / l004["pecas_atual"], abs=1e-4
+    )
+    assert l004["preco_medio_anterior"] == pytest.approx(
+        l004["valor_anterior"] / l004["pecas_anterior"], abs=1e-4
+    )
+
+
 def test_serie_diaria_da_ultima_semana(dados: DadosAurora) -> None:
     serie = metricas.serie_diaria(
         dados, lojas=["L004"], inicio=date(2026, 10, 26), fim=date(2026, 11, 1)
