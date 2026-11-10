@@ -1,4 +1,4 @@
-# segredos
+# segredos — a chave da DeepSeek fica em backend/.env, nunca no repositório
 .env
 .env.*
 !.env.example
@@ -18,5 +18,7 @@ Thumbs.db
 
 # Extensões e configurações de agentes locais. Tudo será relatado em prompts.
 .dscode/ 
+# Essa pasta é apenas para a leitura dos resultados, eles não serão publicados.
+prompts/ds-code/resultados/
  
 
