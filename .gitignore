@@ -12,6 +12,10 @@ dist/
 build/
 .next/
 
+# artefatos gerados pelo Next/TypeScript (recriados por `next build`)
+*.tsbuildinfo
+next-env.d.ts
+
 # sistema
 .DS_Store
 Thumbs.db
