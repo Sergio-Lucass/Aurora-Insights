@@ -8,6 +8,8 @@ qual conjunto de arquivos está em uso.
 
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
@@ -23,7 +25,9 @@ class ResumoValidacao(BaseModel):
 
 
 class RespostaSaude(BaseModel):
-    situacao: str
+    # `ok` ou `degradada`: o contrato é todo em português, e o valor saía em
+    # inglês (`degraded`) — quem lesse o payload teria dois idiomas no mesmo JSON.
+    situacao: Literal["ok", "degradada"]
     data_referencia: str
     data_limite: str
     diretorio_encontrado: bool
@@ -39,7 +43,7 @@ def saude(requisicao: Request) -> RespostaSaude:
     relatorio = getattr(requisicao.app.state, "validacao", None)
 
     return RespostaSaude(
-        situacao="ok" if dados is not None else "degraded",
+        situacao="ok" if dados is not None else "degradada",
         data_referencia=configuracao.data_referencia.isoformat(),
         data_limite=configuracao.data_limite.isoformat(),
         diretorio_encontrado=configuracao.diretorio_dados.is_dir(),
