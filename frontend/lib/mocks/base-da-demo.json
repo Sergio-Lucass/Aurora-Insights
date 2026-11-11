@@ -1,0 +1,2322 @@
+{
+  "hash_base": "764cecbb43850f1e",
+  "data_referencia": "2026-11-02",
+  "data_limite": "2026-11-01",
+  "mes": "2026-10",
+  "validacao": {
+    "erros": 0,
+    "avisos": 0,
+    "observacoes": 7
+  },
+  "perfis": [
+    {
+      "identificador": "marcos",
+      "usuario_id": "U0001",
+      "nome": "Marcos Albuquerque",
+      "papel": "diretoria",
+      "escopo": "rede",
+      "vendedor_id": null
+    },
+    {
+      "identificador": "patricia",
+      "usuario_id": "U0003",
+      "nome": "Patrícia Lemos",
+      "papel": "regional",
+      "escopo": "R1",
+      "vendedor_id": null
+    },
+    {
+      "identificador": "diego",
+      "usuario_id": "U0075",
+      "nome": "Diego Furtado",
+      "papel": "gerente",
+      "escopo": "L004",
+      "vendedor_id": "C0030"
+    }
+  ],
+  "paineis": {
+    "marcos": {
+      "perfil": {
+        "identificador": "marcos",
+        "usuario_id": "U0001",
+        "nome": "Marcos Albuquerque",
+        "papel": "diretoria",
+        "escopo": "rede",
+        "vendedor_id": null
+      },
+      "escopo": {
+        "tipo": "rede",
+        "valor": "rede",
+        "quantidade_lojas": 120
+      },
+      "data_referencia": "2026-11-02",
+      "periodo": {
+        "mes": "2026-10",
+        "inicio": "2026-10-01",
+        "fim": "2026-10-31",
+        "dias_com_dados": 31,
+        "dias_no_mes": 31,
+        "parcial": false
+      },
+      "indicadores": [
+        {
+          "chave": "valor_vendido",
+          "rotulo": "Valor vendido",
+          "valor": 33866189.59,
+          "unidade": "BRL",
+          "formula": "soma de valor_vendido"
+        },
+        {
+          "chave": "vendas",
+          "rotulo": "Vendas",
+          "valor": 108492,
+          "unidade": "unidade",
+          "formula": "soma de vendas"
+        },
+        {
+          "chave": "pecas",
+          "rotulo": "Peças",
+          "valor": 204454,
+          "unidade": "unidade",
+          "formula": "soma de pecas"
+        },
+        {
+          "chave": "atendimentos",
+          "rotulo": "Atendimentos",
+          "valor": 303804,
+          "unidade": "unidade",
+          "formula": "soma de atendimentos"
+        },
+        {
+          "chave": "ticket_medio",
+          "rotulo": "Ticket médio",
+          "valor": 312.1538,
+          "unidade": "BRL",
+          "formula": "valor_vendido ÷ vendas"
+        },
+        {
+          "chave": "pa",
+          "rotulo": "P.A.",
+          "valor": 1.8845,
+          "unidade": "razao",
+          "formula": "pecas ÷ vendas"
+        },
+        {
+          "chave": "pecas_por_atendimento",
+          "rotulo": "Peças por atendimento",
+          "valor": 0.673,
+          "unidade": "razao",
+          "formula": "pecas ÷ atendimentos"
+        },
+        {
+          "chave": "preco_medio",
+          "rotulo": "Preço médio",
+          "valor": 165.6421,
+          "unidade": "BRL",
+          "formula": "valor_vendido ÷ pecas"
+        },
+        {
+          "chave": "conversao",
+          "rotulo": "Taxa de conversão",
+          "valor": 0.3571,
+          "unidade": "fracao",
+          "formula": "vendas ÷ atendimentos"
+        }
+      ],
+      "meta": {
+        "valor": 35137200.0,
+        "atingimento": 0.9638,
+        "observacao": "Mês fechado."
+      },
+      "comissao_propria": null,
+      "comparacoes": [
+        {
+          "nome": "semana",
+          "periodo_atual": "2026-10-26 a 2026-11-01",
+          "periodo_anterior": "2026-10-19 a 2026-10-25",
+          "valor_atual": 7164797.74,
+          "valor_anterior": 7394142.7,
+          "variacao": -0.031,
+          "observacao": "Sete dias; lojas de rua não abrem aos domingos."
+        },
+        {
+          "nome": "domingo",
+          "periodo_atual": "2026-11-01",
+          "periodo_anterior": "2026-10-25",
+          "valor_atual": 877922.58,
+          "valor_anterior": 850554.48,
+          "variacao": 0.0322,
+          "observacao": "Domingo: 11 loja(s) de rua não abrem; leitura apenas indicativa."
+        },
+        {
+          "nome": "ano_anterior",
+          "periodo_atual": "2026-10",
+          "periodo_anterior": "mesma janela de 364 dias antes",
+          "valor_atual": 31323565.04,
+          "valor_anterior": 30438678.19,
+          "variacao": 0.0291,
+          "observacao": "Janela deslocada em 364 dias (mesmo dia da semana); 112 loja(s) comparável(is). 8 loja(s) sem base no ano anterior: L020, L035, L051, L061, L063, L067, L076, L077. A base anterior não tem atendimentos, então não há conversão no ano anterior."
+        }
+      ],
+      "ranking": [
+        {
+          "posicao": 1,
+          "tipo": "loja",
+          "referencia": "L043",
+          "nome": "Aurora São José dos Campos Shopping Mirante",
+          "valor_vendido": 251937.36,
+          "meta_valor": 215000.0,
+          "atingimento": 1.1718,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 2,
+          "tipo": "loja",
+          "referencia": "L051",
+          "nome": "Aurora Bauru Shopping Ponte Alta",
+          "valor_vendido": 238548.3,
+          "meta_valor": 214000.0,
+          "atingimento": 1.1147,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 3,
+          "tipo": "loja",
+          "referencia": "L015",
+          "nome": "Aurora Shopping Aeroporto",
+          "valor_vendido": 299754.17,
+          "meta_valor": 271000.0,
+          "atingimento": 1.1061,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 4,
+          "tipo": "loja",
+          "referencia": "L060",
+          "nome": "Aurora Campinas Shopping Vale Verde",
+          "valor_vendido": 298992.88,
+          "meta_valor": 272000.0,
+          "atingimento": 1.0992,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 5,
+          "tipo": "loja",
+          "referencia": "L094",
+          "nome": "Aurora Campo Grande Shopping Horizonte",
+          "valor_vendido": 263491.55,
+          "meta_valor": 242000.0,
+          "atingimento": 1.0888,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 6,
+          "tipo": "loja",
+          "referencia": "L017",
+          "nome": "Aurora Pinheiros (rua)",
+          "valor_vendido": 173259.28,
+          "meta_valor": 160000.0,
+          "atingimento": 1.0829,
+          "dias_com_dados": 27,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 7,
+          "tipo": "loja",
+          "referencia": "L005",
+          "nome": "Aurora Shopping Jardim Sul",
+          "valor_vendido": 412551.23,
+          "meta_valor": 381000.0,
+          "atingimento": 1.0828,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 8,
+          "tipo": "loja",
+          "referencia": "L074",
+          "nome": "Aurora Petrópolis Shopping Mirante",
+          "valor_vendido": 268498.12,
+          "meta_valor": 248000.0,
+          "atingimento": 1.0827,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 9,
+          "tipo": "loja",
+          "referencia": "L073",
+          "nome": "Aurora Rio de Janeiro Shopping Horizonte",
+          "valor_vendido": 205716.8,
+          "meta_valor": 190000.0,
+          "atingimento": 1.0827,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 10,
+          "tipo": "loja",
+          "referencia": "L108",
+          "nome": "Aurora Maringá Shopping Leste",
+          "valor_vendido": 308205.63,
+          "meta_valor": 285000.0,
+          "atingimento": 1.0814,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 11,
+          "tipo": "loja",
+          "referencia": "L088",
+          "nome": "Aurora Contagem Shopping Bosque",
+          "valor_vendido": 232957.04,
+          "meta_valor": 216000.0,
+          "atingimento": 1.0785,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 12,
+          "tipo": "loja",
+          "referencia": "L053",
+          "nome": "Aurora Bauru Shopping Lagoa",
+          "valor_vendido": 204861.43,
+          "meta_valor": 191000.0,
+          "atingimento": 1.0726,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 13,
+          "tipo": "loja",
+          "referencia": "L001",
+          "nome": "Aurora Shopping Ipê",
+          "valor_vendido": 316873.87,
+          "meta_valor": 297000.0,
+          "atingimento": 1.0669,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 14,
+          "tipo": "loja",
+          "referencia": "L098",
+          "nome": "Aurora Uberlândia Shopping Vila Nova",
+          "valor_vendido": 194689.14,
+          "meta_valor": 183000.0,
+          "atingimento": 1.0639,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 15,
+          "tipo": "loja",
+          "referencia": "L067",
+          "nome": "Aurora Rio de Janeiro Shopping Vila Nova",
+          "valor_vendido": 247229.49,
+          "meta_valor": 235000.0,
+          "atingimento": 1.052,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 16,
+          "tipo": "loja",
+          "referencia": "L089",
+          "nome": "Aurora Contagem Shopping Horizonte",
+          "valor_vendido": 305222.92,
+          "meta_valor": 291000.0,
+          "atingimento": 1.0489,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 17,
+          "tipo": "loja",
+          "referencia": "L091",
+          "nome": "Aurora Belo Horizonte Shopping Horizonte",
+          "valor_vendido": 233538.47,
+          "meta_valor": 223000.0,
+          "atingimento": 1.0473,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 18,
+          "tipo": "loja",
+          "referencia": "L007",
+          "nome": "Aurora Shopping Primavera",
+          "valor_vendido": 412557.33,
+          "meta_valor": 394000.0,
+          "atingimento": 1.0471,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 19,
+          "tipo": "loja",
+          "referencia": "L083",
+          "nome": "Aurora Brasília Shopping Mirante",
+          "valor_vendido": 253387.56,
+          "meta_valor": 242000.0,
+          "atingimento": 1.0471,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 20,
+          "tipo": "loja",
+          "referencia": "L027",
+          "nome": "Aurora Guarulhos Shopping Primavera",
+          "valor_vendido": 222604.57,
+          "meta_valor": 213000.0,
+          "atingimento": 1.0451,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 21,
+          "tipo": "loja",
+          "referencia": "L102",
+          "nome": "Aurora Florianópolis Shopping Cidade Nova",
+          "valor_vendido": 242147.07,
+          "meta_valor": 233000.0,
+          "atingimento": 1.0393,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 22,
+          "tipo": "loja",
+          "referencia": "L039",
+          "nome": "Aurora Barueri Shopping Bela Vista",
+          "valor_vendido": 192723.16,
+          "meta_valor": 186000.0,
+          "atingimento": 1.0361,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 23,
+          "tipo": "loja",
+          "referencia": "L080",
+          "nome": "Aurora Duque de Caxias Shopping Vila Nova",
+          "valor_vendido": 187240.56,
+          "meta_valor": 181000.0,
+          "atingimento": 1.0345,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 24,
+          "tipo": "loja",
+          "referencia": "L008",
+          "nome": "Aurora Shopping Horizonte",
+          "valor_vendido": 335018.51,
+          "meta_valor": 324000.0,
+          "atingimento": 1.034,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 25,
+          "tipo": "loja",
+          "referencia": "L013",
+          "nome": "Aurora Shopping Colinas",
+          "valor_vendido": 307300.86,
+          "meta_valor": 298000.0,
+          "atingimento": 1.0312,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 26,
+          "tipo": "loja",
+          "referencia": "L119",
+          "nome": "Aurora Curitiba Shopping Primavera",
+          "valor_vendido": 365896.91,
+          "meta_valor": 355000.0,
+          "atingimento": 1.0307,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 27,
+          "tipo": "loja",
+          "referencia": "L004",
+          "nome": "Aurora Shopping Centro",
+          "valor_vendido": 326697.48,
+          "meta_valor": 317200.0,
+          "atingimento": 1.0299,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 28,
+          "tipo": "loja",
+          "referencia": "L018",
+          "nome": "Aurora Shopping Parque Leste",
+          "valor_vendido": 305575.25,
+          "meta_valor": 297000.0,
+          "atingimento": 1.0289,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 29,
+          "tipo": "loja",
+          "referencia": "L112",
+          "nome": "Aurora Blumenau Shopping Horizonte",
+          "valor_vendido": 158011.63,
+          "meta_valor": 154000.0,
+          "atingimento": 1.026,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 30,
+          "tipo": "loja",
+          "referencia": "L010",
+          "nome": "Aurora Shopping Mirante",
+          "valor_vendido": 331030.41,
+          "meta_valor": 323000.0,
+          "atingimento": 1.0249,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 31,
+          "tipo": "loja",
+          "referencia": "L059",
+          "nome": "Aurora São José do Rio Preto Shopping Mirante",
+          "valor_vendido": 410910.59,
+          "meta_valor": 402000.0,
+          "atingimento": 1.0222,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 32,
+          "tipo": "loja",
+          "referencia": "L065",
+          "nome": "Aurora Petrópolis Shopping Colinas",
+          "valor_vendido": 400963.64,
+          "meta_valor": 393000.0,
+          "atingimento": 1.0203,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 33,
+          "tipo": "loja",
+          "referencia": "L014",
+          "nome": "Aurora Shopping Bosque",
+          "valor_vendido": 442590.69,
+          "meta_valor": 434000.0,
+          "atingimento": 1.0198,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 34,
+          "tipo": "loja",
+          "referencia": "L085",
+          "nome": "Aurora Uberlândia Shopping Bosque",
+          "valor_vendido": 324455.37,
+          "meta_valor": 319000.0,
+          "atingimento": 1.0171,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 35,
+          "tipo": "loja",
+          "referencia": "L002",
+          "nome": "Aurora Shopping Vila Nova",
+          "valor_vendido": 339631.23,
+          "meta_valor": 335000.0,
+          "atingimento": 1.0138,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 36,
+          "tipo": "loja",
+          "referencia": "L009",
+          "nome": "Aurora Shopping Estação",
+          "valor_vendido": 319915.82,
+          "meta_valor": 316000.0,
+          "atingimento": 1.0124,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 37,
+          "tipo": "loja",
+          "referencia": "L063",
+          "nome": "Aurora Vitória Shopping Vila Nova",
+          "valor_vendido": 397267.9,
+          "meta_valor": 393000.0,
+          "atingimento": 1.0109,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 38,
+          "tipo": "loja",
+          "referencia": "L079",
+          "nome": "Aurora Niterói Shopping Paineiras",
+          "valor_vendido": 238033.37,
+          "meta_valor": 236000.0,
+          "atingimento": 1.0086,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 39,
+          "tipo": "loja",
+          "referencia": "L061",
+          "nome": "Aurora Rio de Janeiro Shopping Alameda",
+          "valor_vendido": 342383.61,
+          "meta_valor": 340000.0,
+          "atingimento": 1.007,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 40,
+          "tipo": "loja",
+          "referencia": "L016",
+          "nome": "Aurora Moema (rua)",
+          "valor_vendido": 216930.52,
+          "meta_valor": 216000.0,
+          "atingimento": 1.0043,
+          "dias_com_dados": 27,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 41,
+          "tipo": "loja",
+          "referencia": "L055",
+          "nome": "Aurora Campinas Shopping Oeste",
+          "valor_vendido": 329066.08,
+          "meta_valor": 328000.0,
+          "atingimento": 1.0033,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 42,
+          "tipo": "loja",
+          "referencia": "L103",
+          "nome": "Aurora Blumenau Shopping Oeste",
+          "valor_vendido": 269754.84,
+          "meta_valor": 269000.0,
+          "atingimento": 1.0028,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 43,
+          "tipo": "loja",
+          "referencia": "L084",
+          "nome": "Aurora Brasília Shopping Horizonte",
+          "valor_vendido": 410388.08,
+          "meta_valor": 411000.0,
+          "atingimento": 0.9985,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 44,
+          "tipo": "loja",
+          "referencia": "L049",
+          "nome": "Aurora São José do Rio Preto Shopping Estação",
+          "valor_vendido": 302421.62,
+          "meta_valor": 303000.0,
+          "atingimento": 0.9981,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 45,
+          "tipo": "loja",
+          "referencia": "L037",
+          "nome": "Aurora Mogi das Cruzes Shopping Paineiras",
+          "valor_vendido": 212541.08,
+          "meta_valor": 213000.0,
+          "atingimento": 0.9978,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 46,
+          "tipo": "loja",
+          "referencia": "L035",
+          "nome": "Aurora Santo André Shopping Leste",
+          "valor_vendido": 227286.54,
+          "meta_valor": 228000.0,
+          "atingimento": 0.9969,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 47,
+          "tipo": "loja",
+          "referencia": "L041",
+          "nome": "Aurora Sorocaba Shopping Alameda",
+          "valor_vendido": 336006.57,
+          "meta_valor": 338000.0,
+          "atingimento": 0.9941,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 48,
+          "tipo": "loja",
+          "referencia": "L120",
+          "nome": "Aurora Curitiba Shopping Vila Nova",
+          "valor_vendido": 271129.82,
+          "meta_valor": 273000.0,
+          "atingimento": 0.9931,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 49,
+          "tipo": "loja",
+          "referencia": "L110",
+          "nome": "Aurora Florianópolis Shopping Paineiras",
+          "valor_vendido": 386980.42,
+          "meta_valor": 391000.0,
+          "atingimento": 0.9897,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 50,
+          "tipo": "loja",
+          "referencia": "L006",
+          "nome": "Aurora Shopping Paineiras",
+          "valor_vendido": 211782.4,
+          "meta_valor": 214000.0,
+          "atingimento": 0.9896,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 51,
+          "tipo": "loja",
+          "referencia": "L071",
+          "nome": "Aurora Rio de Janeiro Shopping Ipê",
+          "valor_vendido": 231801.48,
+          "meta_valor": 235000.0,
+          "atingimento": 0.9864,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 52,
+          "tipo": "loja",
+          "referencia": "L113",
+          "nome": "Aurora Blumenau Shopping Bosque",
+          "valor_vendido": 261249.43,
+          "meta_valor": 265000.0,
+          "atingimento": 0.9858,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 53,
+          "tipo": "loja",
+          "referencia": "L075",
+          "nome": "Aurora Duque de Caxias Shopping Aeroporto",
+          "valor_vendido": 185182.7,
+          "meta_valor": 188000.0,
+          "atingimento": 0.985,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 54,
+          "tipo": "loja",
+          "referencia": "L078",
+          "nome": "Aurora Niterói Shopping Vale Verde",
+          "valor_vendido": 341587.5,
+          "meta_valor": 347000.0,
+          "atingimento": 0.9844,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 55,
+          "tipo": "loja",
+          "referencia": "L040",
+          "nome": "Aurora Praia Grande Shopping Mirante",
+          "valor_vendido": 396741.86,
+          "meta_valor": 404000.0,
+          "atingimento": 0.982,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 56,
+          "tipo": "loja",
+          "referencia": "L104",
+          "nome": "Aurora Caxias do Sul Shopping Vila Nova",
+          "valor_vendido": 243115.33,
+          "meta_valor": 248000.0,
+          "atingimento": 0.9803,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 57,
+          "tipo": "loja",
+          "referencia": "L036",
+          "nome": "Aurora Guarulhos Centro (rua)",
+          "valor_vendido": 164263.11,
+          "meta_valor": 168000.0,
+          "atingimento": 0.9778,
+          "dias_com_dados": 27,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 58,
+          "tipo": "loja",
+          "referencia": "L029",
+          "nome": "Aurora Santos Centro (rua)",
+          "valor_vendido": 155314.26,
+          "meta_valor": 159000.0,
+          "atingimento": 0.9768,
+          "dias_com_dados": 27,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 59,
+          "tipo": "loja",
+          "referencia": "L109",
+          "nome": "Aurora Blumenau Centro (rua)",
+          "valor_vendido": 142552.71,
+          "meta_valor": 146000.0,
+          "atingimento": 0.9764,
+          "dias_com_dados": 27,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 60,
+          "tipo": "loja",
+          "referencia": "L099",
+          "nome": "Aurora Cuiabá Shopping Ponte Alta",
+          "valor_vendido": 473378.3,
+          "meta_valor": 485000.0,
+          "atingimento": 0.976,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 61,
+          "tipo": "loja",
+          "referencia": "L048",
+          "nome": "Aurora Piracicaba Shopping Ipê",
+          "valor_vendido": 328252.65,
+          "meta_valor": 337000.0,
+          "atingimento": 0.974,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 62,
+          "tipo": "loja",
+          "referencia": "L086",
+          "nome": "Aurora Belo Horizonte Shopping Vila Nova",
+          "valor_vendido": 384560.82,
+          "meta_valor": 396000.0,
+          "atingimento": 0.9711,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 63,
+          "tipo": "loja",
+          "referencia": "L087",
+          "nome": "Aurora Uberlândia Centro (rua)",
+          "valor_vendido": 157265.86,
+          "meta_valor": 162000.0,
+          "atingimento": 0.9708,
+          "dias_com_dados": 27,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 64,
+          "tipo": "loja",
+          "referencia": "L019",
+          "nome": "Aurora Tatuapé (rua)",
+          "valor_vendido": 230704.21,
+          "meta_valor": 238000.0,
+          "atingimento": 0.9693,
+          "dias_com_dados": 27,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 65,
+          "tipo": "loja",
+          "referencia": "L097",
+          "nome": "Aurora Brasília Shopping Ipê",
+          "valor_vendido": 348746.86,
+          "meta_valor": 360000.0,
+          "atingimento": 0.9687,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 66,
+          "tipo": "loja",
+          "referencia": "L069",
+          "nome": "Aurora Rio de Janeiro Shopping Leste",
+          "valor_vendido": 316699.26,
+          "meta_valor": 328000.0,
+          "atingimento": 0.9655,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 67,
+          "tipo": "loja",
+          "referencia": "L046",
+          "nome": "Aurora Piracicaba Shopping Paineiras",
+          "valor_vendido": 295305.02,
+          "meta_valor": 306000.0,
+          "atingimento": 0.965,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 68,
+          "tipo": "loja",
+          "referencia": "L034",
+          "nome": "Aurora São Bernardo do Campo Shopping Ponte Alta",
+          "valor_vendido": 257554.84,
+          "meta_valor": 267000.0,
+          "atingimento": 0.9646,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 69,
+          "tipo": "loja",
+          "referencia": "L106",
+          "nome": "Aurora Curitiba Shopping Ipê",
+          "valor_vendido": 258441.06,
+          "meta_valor": 268000.0,
+          "atingimento": 0.9643,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 70,
+          "tipo": "loja",
+          "referencia": "L070",
+          "nome": "Aurora Petrópolis Shopping Paineiras",
+          "valor_vendido": 436454.89,
+          "meta_valor": 454000.0,
+          "atingimento": 0.9614,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 71,
+          "tipo": "loja",
+          "referencia": "L032",
+          "nome": "Aurora Mogi das Cruzes Shopping Vila Nova",
+          "valor_vendido": 192201.59,
+          "meta_valor": 200000.0,
+          "atingimento": 0.961,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 72,
+          "tipo": "loja",
+          "referencia": "L096",
+          "nome": "Aurora Contagem Shopping Colinas",
+          "valor_vendido": 319549.41,
+          "meta_valor": 333000.0,
+          "atingimento": 0.9596,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 73,
+          "tipo": "loja",
+          "referencia": "L011",
+          "nome": "Aurora Shopping Norte",
+          "valor_vendido": 232884.02,
+          "meta_valor": 243000.0,
+          "atingimento": 0.9584,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 74,
+          "tipo": "loja",
+          "referencia": "L101",
+          "nome": "Aurora Blumenau Shopping Colinas",
+          "valor_vendido": 381388.18,
+          "meta_valor": 399000.0,
+          "atingimento": 0.9559,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 75,
+          "tipo": "loja",
+          "referencia": "L107",
+          "nome": "Aurora Curitiba Shopping Paineiras",
+          "valor_vendido": 129795.04,
+          "meta_valor": 136000.0,
+          "atingimento": 0.9544,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 76,
+          "tipo": "loja",
+          "referencia": "L020",
+          "nome": "Aurora Shopping Lagoa",
+          "valor_vendido": 457123.52,
+          "meta_valor": 481000.0,
+          "atingimento": 0.9504,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 77,
+          "tipo": "loja",
+          "referencia": "L003",
+          "nome": "Aurora Shopping Bela Vista",
+          "valor_vendido": 344468.98,
+          "meta_valor": 363000.0,
+          "atingimento": 0.949,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 78,
+          "tipo": "loja",
+          "referencia": "L116",
+          "nome": "Aurora Maringá Shopping Ipê",
+          "valor_vendido": 356740.86,
+          "meta_valor": 376000.0,
+          "atingimento": 0.9488,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 79,
+          "tipo": "loja",
+          "referencia": "L024",
+          "nome": "Aurora Praia Grande Shopping Colinas",
+          "valor_vendido": 325173.08,
+          "meta_valor": 344000.0,
+          "atingimento": 0.9453,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 80,
+          "tipo": "loja",
+          "referencia": "L076",
+          "nome": "Aurora Rio de Janeiro Shopping Primavera",
+          "valor_vendido": 350535.04,
+          "meta_valor": 371000.0,
+          "atingimento": 0.9448,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 81,
+          "tipo": "loja",
+          "referencia": "L117",
+          "nome": "Aurora Curitiba Shopping Cidade Nova",
+          "valor_vendido": 246726.97,
+          "meta_valor": 263000.0,
+          "atingimento": 0.9381,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 82,
+          "tipo": "loja",
+          "referencia": "L090",
+          "nome": "Aurora Uberlândia Shopping Primavera",
+          "valor_vendido": 250124.51,
+          "meta_valor": 267000.0,
+          "atingimento": 0.9368,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 83,
+          "tipo": "loja",
+          "referencia": "L045",
+          "nome": "Aurora São José do Rio Preto Shopping Vila Nova",
+          "valor_vendido": 243790.5,
+          "meta_valor": 261000.0,
+          "atingimento": 0.9341,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 84,
+          "tipo": "loja",
+          "referencia": "L081",
+          "nome": "Aurora Juiz de Fora Shopping Estação",
+          "valor_vendido": 281822.54,
+          "meta_valor": 305000.0,
+          "atingimento": 0.924,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 85,
+          "tipo": "loja",
+          "referencia": "L052",
+          "nome": "Aurora Ribeirão Preto Centro (rua)",
+          "valor_vendido": 146780.03,
+          "meta_valor": 159000.0,
+          "atingimento": 0.9231,
+          "dias_com_dados": 27,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 86,
+          "tipo": "loja",
+          "referencia": "L068",
+          "nome": "Aurora Duque de Caxias Shopping Jardim Sul",
+          "valor_vendido": 241932.11,
+          "meta_valor": 263000.0,
+          "atingimento": 0.9199,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 87,
+          "tipo": "loja",
+          "referencia": "L114",
+          "nome": "Aurora Porto Alegre Shopping Alameda",
+          "valor_vendido": 317891.03,
+          "meta_valor": 346000.0,
+          "atingimento": 0.9188,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 88,
+          "tipo": "loja",
+          "referencia": "L093",
+          "nome": "Aurora Campo Grande Shopping Vila Nova",
+          "valor_vendido": 272898.47,
+          "meta_valor": 299000.0,
+          "atingimento": 0.9127,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 89,
+          "tipo": "loja",
+          "referencia": "L058",
+          "nome": "Aurora Jundiaí Shopping Ponte Alta",
+          "valor_vendido": 277411.69,
+          "meta_valor": 304000.0,
+          "atingimento": 0.9125,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 90,
+          "tipo": "loja",
+          "referencia": "L066",
+          "nome": "Aurora Nova Iguaçu Shopping Horizonte",
+          "valor_vendido": 316366.5,
+          "meta_valor": 347000.0,
+          "atingimento": 0.9117,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 91,
+          "tipo": "loja",
+          "referencia": "L026",
+          "nome": "Aurora Mogi das Cruzes Shopping Horizonte",
+          "valor_vendido": 322698.04,
+          "meta_valor": 354000.0,
+          "atingimento": 0.9116,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 92,
+          "tipo": "loja",
+          "referencia": "L028",
+          "nome": "Aurora Mogi das Cruzes Shopping Estação",
+          "valor_vendido": 313770.57,
+          "meta_valor": 345000.0,
+          "atingimento": 0.9095,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 93,
+          "tipo": "loja",
+          "referencia": "L012",
+          "nome": "Aurora Shopping Alameda",
+          "valor_vendido": 310853.61,
+          "meta_valor": 343000.0,
+          "atingimento": 0.9063,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 94,
+          "tipo": "loja",
+          "referencia": "L050",
+          "nome": "Aurora São José dos Campos Shopping Estação",
+          "valor_vendido": 275516.58,
+          "meta_valor": 304000.0,
+          "atingimento": 0.9063,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 95,
+          "tipo": "loja",
+          "referencia": "L111",
+          "nome": "Aurora Curitiba Shopping Oeste",
+          "valor_vendido": 184263.15,
+          "meta_valor": 204000.0,
+          "atingimento": 0.9033,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 96,
+          "tipo": "loja",
+          "referencia": "L115",
+          "nome": "Aurora Joinville Centro (rua)",
+          "valor_vendido": 121950.98,
+          "meta_valor": 135000.0,
+          "atingimento": 0.9033,
+          "dias_com_dados": 27,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 97,
+          "tipo": "loja",
+          "referencia": "L077",
+          "nome": "Aurora Niterói Shopping Bosque",
+          "valor_vendido": 282250.15,
+          "meta_valor": 313000.0,
+          "atingimento": 0.9018,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 98,
+          "tipo": "loja",
+          "referencia": "L044",
+          "nome": "Aurora Campinas Centro (rua)",
+          "valor_vendido": 133370.26,
+          "meta_valor": 148000.0,
+          "atingimento": 0.9012,
+          "dias_com_dados": 24,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 99,
+          "tipo": "loja",
+          "referencia": "L030",
+          "nome": "Aurora Guarulhos Shopping Oeste",
+          "valor_vendido": 173486.41,
+          "meta_valor": 193000.0,
+          "atingimento": 0.8989,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 100,
+          "tipo": "loja",
+          "referencia": "L118",
+          "nome": "Aurora Blumenau Shopping Mirante",
+          "valor_vendido": 380830.89,
+          "meta_valor": 424000.0,
+          "atingimento": 0.8982,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 101,
+          "tipo": "loja",
+          "referencia": "L082",
+          "nome": "Aurora Goiânia Shopping Parque",
+          "valor_vendido": 189961.1,
+          "meta_valor": 212000.0,
+          "atingimento": 0.896,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 102,
+          "tipo": "loja",
+          "referencia": "L064",
+          "nome": "Aurora Rio de Janeiro Shopping Colinas",
+          "valor_vendido": 281322.18,
+          "meta_valor": 314000.0,
+          "atingimento": 0.8959,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 103,
+          "tipo": "loja",
+          "referencia": "L100",
+          "nome": "Aurora Belo Horizonte Shopping Bela Vista",
+          "valor_vendido": 200455.45,
+          "meta_valor": 227000.0,
+          "atingimento": 0.8831,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 104,
+          "tipo": "loja",
+          "referencia": "L092",
+          "nome": "Aurora Campo Grande Centro (rua)",
+          "valor_vendido": 181488.54,
+          "meta_valor": 207000.0,
+          "atingimento": 0.8768,
+          "dias_com_dados": 27,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 105,
+          "tipo": "loja",
+          "referencia": "L047",
+          "nome": "Aurora Bauru Shopping Primavera",
+          "valor_vendido": 251557.77,
+          "meta_valor": 287000.0,
+          "atingimento": 0.8765,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 106,
+          "tipo": "loja",
+          "referencia": "L057",
+          "nome": "Aurora Ribeirão Preto Shopping Cidade Nova",
+          "valor_vendido": 383213.92,
+          "meta_valor": 438000.0,
+          "atingimento": 0.8749,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 107,
+          "tipo": "loja",
+          "referencia": "L072",
+          "nome": "Aurora Niterói Shopping Parque",
+          "valor_vendido": 357221.56,
+          "meta_valor": 410000.0,
+          "atingimento": 0.8713,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 108,
+          "tipo": "loja",
+          "referencia": "L025",
+          "nome": "Aurora Santos Shopping Horizonte",
+          "valor_vendido": 277498.1,
+          "meta_valor": 319000.0,
+          "atingimento": 0.8699,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 109,
+          "tipo": "loja",
+          "referencia": "L021",
+          "nome": "Aurora Santo André Shopping Aeroporto",
+          "valor_vendido": 242637.01,
+          "meta_valor": 279000.0,
+          "atingimento": 0.8697,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 110,
+          "tipo": "loja",
+          "referencia": "L038",
+          "nome": "Aurora Osasco Shopping Oeste",
+          "valor_vendido": 286774.7,
+          "meta_valor": 332000.0,
+          "atingimento": 0.8638,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 111,
+          "tipo": "loja",
+          "referencia": "L056",
+          "nome": "Aurora Bauru Shopping Colinas",
+          "valor_vendido": 268809.97,
+          "meta_valor": 312000.0,
+          "atingimento": 0.8616,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 112,
+          "tipo": "loja",
+          "referencia": "L022",
+          "nome": "Aurora São Bernardo do Campo Shopping Ipê",
+          "valor_vendido": 428531.17,
+          "meta_valor": 499000.0,
+          "atingimento": 0.8588,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 113,
+          "tipo": "loja",
+          "referencia": "L105",
+          "nome": "Aurora Blumenau Shopping Aeroporto",
+          "valor_vendido": 244776.58,
+          "meta_valor": 288000.0,
+          "atingimento": 0.8499,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 114,
+          "tipo": "loja",
+          "referencia": "L062",
+          "nome": "Aurora Petrópolis Shopping Vila Nova",
+          "valor_vendido": 246065.44,
+          "meta_valor": 292000.0,
+          "atingimento": 0.8427,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 115,
+          "tipo": "loja",
+          "referencia": "L023",
+          "nome": "Aurora Barueri Shopping Parque",
+          "valor_vendido": 190260.13,
+          "meta_valor": 227000.0,
+          "atingimento": 0.8382,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 116,
+          "tipo": "loja",
+          "referencia": "L033",
+          "nome": "Aurora Santos Shopping Bela Vista",
+          "valor_vendido": 308944.72,
+          "meta_valor": 370000.0,
+          "atingimento": 0.835,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 117,
+          "tipo": "loja",
+          "referencia": "L054",
+          "nome": "Aurora Campinas Shopping Cidade Nova",
+          "valor_vendido": 223598.7,
+          "meta_valor": 274000.0,
+          "atingimento": 0.8161,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 118,
+          "tipo": "loja",
+          "referencia": "L095",
+          "nome": "Aurora Belo Horizonte Shopping Mirante",
+          "valor_vendido": 382264.92,
+          "meta_valor": 471000.0,
+          "atingimento": 0.8116,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 119,
+          "tipo": "loja",
+          "referencia": "L031",
+          "nome": "Aurora Barueri Shopping Colinas",
+          "valor_vendido": 287949.56,
+          "meta_valor": 357000.0,
+          "atingimento": 0.8066,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 120,
+          "tipo": "loja",
+          "referencia": "L042",
+          "nome": "Aurora São José do Rio Preto Shopping Vale Verde",
+          "valor_vendido": 352132.04,
+          "meta_valor": 455000.0,
+          "atingimento": 0.7739,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        }
+      ],
+      "destaques": [
+        {
+          "tipo": "positivo",
+          "titulo": "Melhor desempenho",
+          "descricao": "Aurora São José dos Campos Shopping Mirante está em 117,2% da meta, com R$ 251.937,36 vendidos.",
+          "referencia": "L043"
+        },
+        {
+          "tipo": "positivo",
+          "titulo": "Melhor desempenho",
+          "descricao": "Aurora Bauru Shopping Ponte Alta está em 111,5% da meta, com R$ 238.548,30 vendidos.",
+          "referencia": "L051"
+        },
+        {
+          "tipo": "positivo",
+          "titulo": "Melhor desempenho",
+          "descricao": "Aurora Shopping Aeroporto está em 110,6% da meta, com R$ 299.754,17 vendidos.",
+          "referencia": "L015"
+        },
+        {
+          "tipo": "atencao",
+          "titulo": "Ponto de atenção",
+          "descricao": "Aurora São José do Rio Preto Shopping Vale Verde está em 77,4% da meta; faltam R$ 102.867,96.",
+          "referencia": "L042"
+        },
+        {
+          "tipo": "atencao",
+          "titulo": "Ponto de atenção",
+          "descricao": "Aurora Barueri Shopping Colinas está em 80,7% da meta; faltam R$ 69.050,44.",
+          "referencia": "L031"
+        },
+        {
+          "tipo": "atencao",
+          "titulo": "Ponto de atenção",
+          "descricao": "Aurora Belo Horizonte Shopping Mirante está em 81,2% da meta; faltam R$ 88.735,08.",
+          "referencia": "L095"
+        }
+      ],
+      "alertas": [
+        {
+          "tipo": "abaixo_da_meta",
+          "mensagem": "Aurora São José do Rio Preto Shopping Vale Verde está em 77,4% da meta; faltam R$ 102.867,96.",
+          "referencia": "L042",
+          "falta_para_meta": 102867.96
+        },
+        {
+          "tipo": "abaixo_da_meta",
+          "mensagem": "Aurora Barueri Shopping Colinas está em 80,7% da meta; faltam R$ 69.050,44.",
+          "referencia": "L031",
+          "falta_para_meta": 69050.44
+        },
+        {
+          "tipo": "abaixo_da_meta",
+          "mensagem": "Aurora Belo Horizonte Shopping Mirante está em 81,2% da meta; faltam R$ 88.735,08.",
+          "referencia": "L095",
+          "falta_para_meta": 88735.08
+        },
+        {
+          "tipo": "abaixo_da_meta",
+          "mensagem": "Aurora Campinas Shopping Cidade Nova está em 81,6% da meta; faltam R$ 50.401,30.",
+          "referencia": "L054",
+          "falta_para_meta": 50401.3
+        },
+        {
+          "tipo": "abaixo_da_meta",
+          "mensagem": "Aurora Santos Shopping Bela Vista está em 83,5% da meta; faltam R$ 61.055,28.",
+          "referencia": "L033",
+          "falta_para_meta": 61055.28
+        }
+      ],
+      "meta_info": [
+        "A base não tem margem, lucro, estoque, tráfego, devoluções ou custo de pessoal.",
+        "Lojas de rua não abrem aos domingos.",
+        "A comparação ano a ano usa a janela deslocada em 364 dias (mesmo dia da semana); a base anterior não tem atendimentos, então não há conversão no ano anterior.",
+        "A visão é da rede inteira; o detalhe individual de vendedor não é exibido."
+      ]
+    },
+    "patricia": {
+      "perfil": {
+        "identificador": "patricia",
+        "usuario_id": "U0003",
+        "nome": "Patrícia Lemos",
+        "papel": "regional",
+        "escopo": "R1",
+        "vendedor_id": null
+      },
+      "escopo": {
+        "tipo": "regional",
+        "valor": "R1",
+        "quantidade_lojas": 20
+      },
+      "data_referencia": "2026-11-02",
+      "periodo": {
+        "mes": "2026-10",
+        "inicio": "2026-10-01",
+        "fim": "2026-10-31",
+        "dias_com_dados": 31,
+        "dias_no_mes": 31,
+        "parcial": false
+      },
+      "indicadores": [
+        {
+          "chave": "valor_vendido",
+          "rotulo": "Valor vendido",
+          "valor": 6327503.39,
+          "unidade": "BRL",
+          "formula": "soma de valor_vendido"
+        },
+        {
+          "chave": "vendas",
+          "rotulo": "Vendas",
+          "valor": 19171,
+          "unidade": "unidade",
+          "formula": "soma de vendas"
+        },
+        {
+          "chave": "pecas",
+          "rotulo": "Peças",
+          "valor": 35050,
+          "unidade": "unidade",
+          "formula": "soma de pecas"
+        },
+        {
+          "chave": "atendimentos",
+          "rotulo": "Atendimentos",
+          "valor": 54208,
+          "unidade": "unidade",
+          "formula": "soma de atendimentos"
+        },
+        {
+          "chave": "ticket_medio",
+          "rotulo": "Ticket médio",
+          "valor": 330.056,
+          "unidade": "BRL",
+          "formula": "valor_vendido ÷ vendas"
+        },
+        {
+          "chave": "pa",
+          "rotulo": "P.A.",
+          "valor": 1.8283,
+          "unidade": "razao",
+          "formula": "pecas ÷ vendas"
+        },
+        {
+          "chave": "pecas_por_atendimento",
+          "rotulo": "Peças por atendimento",
+          "valor": 0.6466,
+          "unidade": "razao",
+          "formula": "pecas ÷ atendimentos"
+        },
+        {
+          "chave": "preco_medio",
+          "rotulo": "Preço médio",
+          "valor": 180.5279,
+          "unidade": "BRL",
+          "formula": "valor_vendido ÷ pecas"
+        },
+        {
+          "chave": "conversao",
+          "rotulo": "Taxa de conversão",
+          "valor": 0.3537,
+          "unidade": "fracao",
+          "formula": "vendas ÷ atendimentos"
+        }
+      ],
+      "meta": {
+        "valor": 6245200.0,
+        "atingimento": 1.0132,
+        "observacao": "Mês fechado."
+      },
+      "comissao_propria": null,
+      "comparacoes": [
+        {
+          "nome": "semana",
+          "periodo_atual": "2026-10-26 a 2026-11-01",
+          "periodo_anterior": "2026-10-19 a 2026-10-25",
+          "valor_atual": 1326983.58,
+          "valor_anterior": 1426002.98,
+          "variacao": -0.0694,
+          "observacao": "Sete dias; lojas de rua não abrem aos domingos."
+        },
+        {
+          "nome": "domingo",
+          "periodo_atual": "2026-11-01",
+          "periodo_anterior": "2026-10-25",
+          "valor_atual": 149443.31,
+          "valor_anterior": 162175.9,
+          "variacao": -0.0785,
+          "observacao": "Domingo: 3 loja(s) de rua não abrem; leitura apenas indicativa."
+        },
+        {
+          "nome": "ano_anterior",
+          "periodo_atual": "2026-10",
+          "periodo_anterior": "mesma janela de 364 dias antes",
+          "valor_atual": 5870379.87,
+          "valor_anterior": 5393259.03,
+          "variacao": 0.0885,
+          "observacao": "Janela deslocada em 364 dias (mesmo dia da semana); 19 loja(s) comparável(is). 1 loja(s) sem base no ano anterior: L020. A base anterior não tem atendimentos, então não há conversão no ano anterior."
+        }
+      ],
+      "ranking": [
+        {
+          "posicao": 1,
+          "tipo": "loja",
+          "referencia": "L015",
+          "nome": "Aurora Shopping Aeroporto",
+          "valor_vendido": 299754.17,
+          "meta_valor": 271000.0,
+          "atingimento": 1.1061,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 2,
+          "tipo": "loja",
+          "referencia": "L017",
+          "nome": "Aurora Pinheiros (rua)",
+          "valor_vendido": 173259.28,
+          "meta_valor": 160000.0,
+          "atingimento": 1.0829,
+          "dias_com_dados": 27,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 3,
+          "tipo": "loja",
+          "referencia": "L005",
+          "nome": "Aurora Shopping Jardim Sul",
+          "valor_vendido": 412551.23,
+          "meta_valor": 381000.0,
+          "atingimento": 1.0828,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 4,
+          "tipo": "loja",
+          "referencia": "L001",
+          "nome": "Aurora Shopping Ipê",
+          "valor_vendido": 316873.87,
+          "meta_valor": 297000.0,
+          "atingimento": 1.0669,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 5,
+          "tipo": "loja",
+          "referencia": "L007",
+          "nome": "Aurora Shopping Primavera",
+          "valor_vendido": 412557.33,
+          "meta_valor": 394000.0,
+          "atingimento": 1.0471,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 6,
+          "tipo": "loja",
+          "referencia": "L008",
+          "nome": "Aurora Shopping Horizonte",
+          "valor_vendido": 335018.51,
+          "meta_valor": 324000.0,
+          "atingimento": 1.034,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 7,
+          "tipo": "loja",
+          "referencia": "L013",
+          "nome": "Aurora Shopping Colinas",
+          "valor_vendido": 307300.86,
+          "meta_valor": 298000.0,
+          "atingimento": 1.0312,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 8,
+          "tipo": "loja",
+          "referencia": "L004",
+          "nome": "Aurora Shopping Centro",
+          "valor_vendido": 326697.48,
+          "meta_valor": 317200.0,
+          "atingimento": 1.0299,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 9,
+          "tipo": "loja",
+          "referencia": "L018",
+          "nome": "Aurora Shopping Parque Leste",
+          "valor_vendido": 305575.25,
+          "meta_valor": 297000.0,
+          "atingimento": 1.0289,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 10,
+          "tipo": "loja",
+          "referencia": "L010",
+          "nome": "Aurora Shopping Mirante",
+          "valor_vendido": 331030.41,
+          "meta_valor": 323000.0,
+          "atingimento": 1.0249,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 11,
+          "tipo": "loja",
+          "referencia": "L014",
+          "nome": "Aurora Shopping Bosque",
+          "valor_vendido": 442590.69,
+          "meta_valor": 434000.0,
+          "atingimento": 1.0198,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 12,
+          "tipo": "loja",
+          "referencia": "L002",
+          "nome": "Aurora Shopping Vila Nova",
+          "valor_vendido": 339631.23,
+          "meta_valor": 335000.0,
+          "atingimento": 1.0138,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 13,
+          "tipo": "loja",
+          "referencia": "L009",
+          "nome": "Aurora Shopping Estação",
+          "valor_vendido": 319915.82,
+          "meta_valor": 316000.0,
+          "atingimento": 1.0124,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 14,
+          "tipo": "loja",
+          "referencia": "L016",
+          "nome": "Aurora Moema (rua)",
+          "valor_vendido": 216930.52,
+          "meta_valor": 216000.0,
+          "atingimento": 1.0043,
+          "dias_com_dados": 27,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 15,
+          "tipo": "loja",
+          "referencia": "L006",
+          "nome": "Aurora Shopping Paineiras",
+          "valor_vendido": 211782.4,
+          "meta_valor": 214000.0,
+          "atingimento": 0.9896,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 16,
+          "tipo": "loja",
+          "referencia": "L019",
+          "nome": "Aurora Tatuapé (rua)",
+          "valor_vendido": 230704.21,
+          "meta_valor": 238000.0,
+          "atingimento": 0.9693,
+          "dias_com_dados": 27,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 17,
+          "tipo": "loja",
+          "referencia": "L011",
+          "nome": "Aurora Shopping Norte",
+          "valor_vendido": 232884.02,
+          "meta_valor": 243000.0,
+          "atingimento": 0.9584,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 18,
+          "tipo": "loja",
+          "referencia": "L020",
+          "nome": "Aurora Shopping Lagoa",
+          "valor_vendido": 457123.52,
+          "meta_valor": 481000.0,
+          "atingimento": 0.9504,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 19,
+          "tipo": "loja",
+          "referencia": "L003",
+          "nome": "Aurora Shopping Bela Vista",
+          "valor_vendido": 344468.98,
+          "meta_valor": 363000.0,
+          "atingimento": 0.949,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        },
+        {
+          "posicao": 20,
+          "tipo": "loja",
+          "referencia": "L012",
+          "nome": "Aurora Shopping Alameda",
+          "valor_vendido": 310853.61,
+          "meta_valor": 343000.0,
+          "atingimento": 0.9063,
+          "dias_com_dados": 31,
+          "dias_escalados": null
+        }
+      ],
+      "destaques": [
+        {
+          "tipo": "positivo",
+          "titulo": "Melhor desempenho",
+          "descricao": "Aurora Shopping Aeroporto está em 110,6% da meta, com R$ 299.754,17 vendidos.",
+          "referencia": "L015"
+        },
+        {
+          "tipo": "positivo",
+          "titulo": "Melhor desempenho",
+          "descricao": "Aurora Pinheiros (rua) está em 108,3% da meta, com R$ 173.259,28 vendidos.",
+          "referencia": "L017"
+        },
+        {
+          "tipo": "positivo",
+          "titulo": "Melhor desempenho",
+          "descricao": "Aurora Shopping Jardim Sul está em 108,3% da meta, com R$ 412.551,23 vendidos.",
+          "referencia": "L005"
+        },
+        {
+          "tipo": "atencao",
+          "titulo": "Ponto de atenção",
+          "descricao": "Aurora Shopping Alameda está em 90,6% da meta; faltam R$ 32.146,39.",
+          "referencia": "L012"
+        },
+        {
+          "tipo": "atencao",
+          "titulo": "Ponto de atenção",
+          "descricao": "Aurora Shopping Bela Vista está em 94,9% da meta; faltam R$ 18.531,02.",
+          "referencia": "L003"
+        },
+        {
+          "tipo": "atencao",
+          "titulo": "Ponto de atenção",
+          "descricao": "Aurora Shopping Lagoa está em 95,0% da meta; faltam R$ 23.876,48.",
+          "referencia": "L020"
+        }
+      ],
+      "alertas": [],
+      "meta_info": [
+        "A base não tem margem, lucro, estoque, tráfego, devoluções ou custo de pessoal.",
+        "Lojas de rua não abrem aos domingos.",
+        "A comparação ano a ano usa a janela deslocada em 364 dias (mesmo dia da semana); a base anterior não tem atendimentos, então não há conversão no ano anterior.",
+        "O desempenho individual de vendedores não é exibido nesta visão.",
+        "A base não tem motivo da queda (clima, reforma, férias)."
+      ]
+    },
+    "diego": {
+      "perfil": {
+        "identificador": "diego",
+        "usuario_id": "U0075",
+        "nome": "Diego Furtado",
+        "papel": "gerente",
+        "escopo": "L004",
+        "vendedor_id": "C0030"
+      },
+      "escopo": {
+        "tipo": "loja",
+        "valor": "L004",
+        "quantidade_lojas": 1
+      },
+      "data_referencia": "2026-11-02",
+      "periodo": {
+        "mes": "2026-10",
+        "inicio": "2026-10-01",
+        "fim": "2026-10-31",
+        "dias_com_dados": 31,
+        "dias_no_mes": 31,
+        "parcial": false
+      },
+      "indicadores": [
+        {
+          "chave": "valor_vendido",
+          "rotulo": "Valor vendido",
+          "valor": 326697.48,
+          "unidade": "BRL",
+          "formula": "soma de valor_vendido"
+        },
+        {
+          "chave": "vendas",
+          "rotulo": "Vendas",
+          "valor": 1014,
+          "unidade": "unidade",
+          "formula": "soma de vendas"
+        },
+        {
+          "chave": "pecas",
+          "rotulo": "Peças",
+          "valor": 1790,
+          "unidade": "unidade",
+          "formula": "soma de pecas"
+        },
+        {
+          "chave": "atendimentos",
+          "rotulo": "Atendimentos",
+          "valor": 2679,
+          "unidade": "unidade",
+          "formula": "soma de atendimentos"
+        },
+        {
+          "chave": "ticket_medio",
+          "rotulo": "Ticket médio",
+          "valor": 322.1869,
+          "unidade": "BRL",
+          "formula": "valor_vendido ÷ vendas"
+        },
+        {
+          "chave": "pa",
+          "rotulo": "P.A.",
+          "valor": 1.7653,
+          "unidade": "razao",
+          "formula": "pecas ÷ vendas"
+        },
+        {
+          "chave": "pecas_por_atendimento",
+          "rotulo": "Peças por atendimento",
+          "valor": 0.6682,
+          "unidade": "razao",
+          "formula": "pecas ÷ atendimentos"
+        },
+        {
+          "chave": "preco_medio",
+          "rotulo": "Preço médio",
+          "valor": 182.5126,
+          "unidade": "BRL",
+          "formula": "valor_vendido ÷ pecas"
+        },
+        {
+          "chave": "conversao",
+          "rotulo": "Taxa de conversão",
+          "valor": 0.3785,
+          "unidade": "fracao",
+          "formula": "vendas ÷ atendimentos"
+        }
+      ],
+      "meta": {
+        "valor": 317200.0,
+        "atingimento": 1.0299,
+        "observacao": "Mês fechado."
+      },
+      "comissao_propria": 327.47,
+      "comparacoes": [
+        {
+          "nome": "semana",
+          "periodo_atual": "2026-10-26 a 2026-11-01",
+          "periodo_anterior": "2026-10-19 a 2026-10-25",
+          "valor_atual": 65510.57,
+          "valor_anterior": 73658.31,
+          "variacao": -0.1106,
+          "observacao": "Sete dias."
+        },
+        {
+          "nome": "domingo",
+          "periodo_atual": "2026-11-01",
+          "periodo_anterior": "2026-10-25",
+          "valor_atual": 8753.24,
+          "valor_anterior": 12422.52,
+          "variacao": -0.2954,
+          "observacao": "Domingo: loja de shopping; leitura apenas indicativa."
+        },
+        {
+          "nome": "ano_anterior",
+          "periodo_atual": "2026-10",
+          "periodo_anterior": "mesma janela de 364 dias antes",
+          "valor_atual": 326697.48,
+          "valor_anterior": 301555.98,
+          "variacao": 0.0834,
+          "observacao": "Janela deslocada em 364 dias (mesmo dia da semana); 1 loja(s) comparável(is). A base anterior não tem atendimentos, então não há conversão no ano anterior."
+        }
+      ],
+      "ranking": [
+        {
+          "posicao": 1,
+          "tipo": "vendedor",
+          "referencia": "C0035",
+          "nome": "Marcelo Duarte",
+          "valor_vendido": 67234.7,
+          "meta_valor": 40782.86,
+          "atingimento": 1.6486,
+          "dias_com_dados": 27,
+          "dias_escalados": 27
+        },
+        {
+          "posicao": 2,
+          "tipo": "vendedor",
+          "referencia": "C0036",
+          "nome": "Renata Campos",
+          "valor_vendido": 51343.46,
+          "meta_valor": 40782.86,
+          "atingimento": 1.2589,
+          "dias_com_dados": 27,
+          "dias_escalados": 27
+        },
+        {
+          "posicao": 3,
+          "tipo": "vendedor",
+          "referencia": "C0031",
+          "nome": "Bianca Rocha",
+          "valor_vendido": 45856.89,
+          "meta_valor": 40782.86,
+          "atingimento": 1.1244,
+          "dias_com_dados": 27,
+          "dias_escalados": 27
+        },
+        {
+          "posicao": 4,
+          "tipo": "vendedor",
+          "referencia": "C0032",
+          "nome": "Sabrina Alves",
+          "valor_vendido": 40874.27,
+          "meta_valor": 40782.86,
+          "atingimento": 1.0022,
+          "dias_com_dados": 27,
+          "dias_escalados": 27
+        },
+        {
+          "posicao": 5,
+          "tipo": "vendedor",
+          "referencia": "C0037",
+          "nome": "Tatiane Lopes",
+          "valor_vendido": 38974.98,
+          "meta_valor": 40782.86,
+          "atingimento": 0.9557,
+          "dias_com_dados": 27,
+          "dias_escalados": 27
+        },
+        {
+          "posicao": 6,
+          "tipo": "vendedor",
+          "referencia": "C0038",
+          "nome": "Vanessa Brito",
+          "valor_vendido": 21848.62,
+          "meta_valor": 33230.48,
+          "atingimento": 0.6575,
+          "dias_com_dados": 22,
+          "dias_escalados": 22
+        },
+        {
+          "posicao": 7,
+          "tipo": "vendedor",
+          "referencia": "C0033",
+          "nome": "Kaique Ramos",
+          "valor_vendido": 25989.01,
+          "meta_valor": 40782.86,
+          "atingimento": 0.6373,
+          "dias_com_dados": 27,
+          "dias_escalados": 27
+        },
+        {
+          "posicao": 8,
+          "tipo": "vendedor",
+          "referencia": "C0034",
+          "nome": "Lucas Moreira",
+          "valor_vendido": 23659.92,
+          "meta_valor": 39272.38,
+          "atingimento": 0.6025,
+          "dias_com_dados": 26,
+          "dias_escalados": 26
+        }
+      ],
+      "destaques": [
+        {
+          "tipo": "positivo",
+          "titulo": "Melhor desempenho",
+          "descricao": "Marcelo Duarte está em 164,9% da meta, com R$ 67.234,70 vendidos.",
+          "referencia": "C0035"
+        },
+        {
+          "tipo": "positivo",
+          "titulo": "Melhor desempenho",
+          "descricao": "Renata Campos está em 125,9% da meta, com R$ 51.343,46 vendidos.",
+          "referencia": "C0036"
+        },
+        {
+          "tipo": "positivo",
+          "titulo": "Melhor desempenho",
+          "descricao": "Bianca Rocha está em 112,4% da meta, com R$ 45.856,89 vendidos.",
+          "referencia": "C0031"
+        },
+        {
+          "tipo": "atencao",
+          "titulo": "Ponto de atenção",
+          "descricao": "Lucas Moreira está em 60,2% da meta; faltam R$ 15.612,46.",
+          "referencia": "C0034"
+        },
+        {
+          "tipo": "atencao",
+          "titulo": "Ponto de atenção",
+          "descricao": "Kaique Ramos está em 63,7% da meta; faltam R$ 14.793,85.",
+          "referencia": "C0033"
+        },
+        {
+          "tipo": "atencao",
+          "titulo": "Ponto de atenção",
+          "descricao": "Vanessa Brito está em 65,8% da meta; faltam R$ 11.381,86.",
+          "referencia": "C0038"
+        }
+      ],
+      "alertas": [
+        {
+          "tipo": "abaixo_da_meta",
+          "mensagem": "Lucas Moreira está em 60,2% da meta; faltam R$ 15.612,46.",
+          "referencia": "C0034",
+          "falta_para_meta": 15612.46
+        },
+        {
+          "tipo": "abaixo_da_meta",
+          "mensagem": "Kaique Ramos está em 63,7% da meta; faltam R$ 14.793,85.",
+          "referencia": "C0033",
+          "falta_para_meta": 14793.85
+        },
+        {
+          "tipo": "abaixo_da_meta",
+          "mensagem": "Vanessa Brito está em 65,8% da meta; faltam R$ 11.381,86.",
+          "referencia": "C0038",
+          "falta_para_meta": 11381.86
+        }
+      ],
+      "meta_info": [
+        "A base não tem margem, lucro, estoque, tráfego, devoluções ou custo de pessoal.",
+        "A comparação ano a ano usa a janela deslocada em 364 dias (mesmo dia da semana); a base anterior não tem atendimentos, então não há conversão no ano anterior.",
+        "A visão cobre apenas a loja L004 e não compara com outras lojas.",
+        "A comissão de outros vendedores não é exibida; apenas a do próprio perfil.",
+        "O gerente vende, mas não tem meta individual; o atingimento da loja inclui as vendas dele.",
+        "Vendedores sem nenhuma linha de venda no período não aparecem no ranking."
+      ]
+    }
+  },
+  "insights": {
+    "marcos": {
+      "perfil": "marcos",
+      "origem": "fallback",
+      "resumo": "Em 2026-10, a rede vendeu R$ 33.866.189,59, 96,4% da meta. Na semana de 2026-10-26 a 2026-11-01, o valor caiu 3,1% contra a semana anterior.",
+      "destaques_positivos": [
+        "Melhor loja: Aurora São José dos Campos Shopping Mirante com 117,2% da meta."
+      ],
+      "pontos_de_atencao": [
+        "Aurora São José do Rio Preto Shopping Vale Verde está em 77,4% da meta; faltam R$ 102.867,96.",
+        "Aurora Barueri Shopping Colinas está em 80,7% da meta; faltam R$ 69.050,44.",
+        "Aurora Belo Horizonte Shopping Mirante está em 81,2% da meta; faltam R$ 88.735,08.",
+        "A semana caiu 3,1% contra a anterior."
+      ],
+      "recomendacoes": [
+        "Priorizar o acompanhamento das lojas ou vendedores com menor atingimento.",
+        "Revisar com o time o que explica a queda da semana."
+      ],
+      "numeros_citados": [
+        "33.866.189,59",
+        "96,4",
+        "3,1",
+        "117,2",
+        "77,4",
+        "102.867,96",
+        "80,7",
+        "69.050,44",
+        "81,2",
+        "88.735,08"
+      ],
+      "aviso": null
+    },
+    "patricia": {
+      "perfil": "patricia",
+      "origem": "fallback",
+      "resumo": "Em 2026-10, a regional R1 vendeu R$ 6.327.503,39, 101,3% da meta. Na semana de 2026-10-26 a 2026-11-01, o valor caiu 6,9% contra a semana anterior.",
+      "destaques_positivos": [
+        "Atingimento de 101,3% da meta.",
+        "Melhor loja: Aurora Shopping Aeroporto com 110,6% da meta."
+      ],
+      "pontos_de_atencao": [
+        "A semana caiu 6,9% contra a anterior."
+      ],
+      "recomendacoes": [
+        "Revisar com o time o que explica a queda da semana."
+      ],
+      "numeros_citados": [
+        "6.327.503,39",
+        "101,3",
+        "6,9",
+        "110,6"
+      ],
+      "aviso": null
+    },
+    "diego": {
+      "perfil": "diego",
+      "origem": "fallback",
+      "resumo": "Em 2026-10, a loja L004 vendeu R$ 326.697,48, 103,0% da meta. Na semana de 2026-10-26 a 2026-11-01, o valor caiu 11,1% contra a semana anterior.",
+      "destaques_positivos": [
+        "Atingimento de 103,0% da meta.",
+        "Melhor vendedor: Marcelo Duarte com 164,9% da meta.",
+        "Comissão estimada do seu perfil: R$ 327,47."
+      ],
+      "pontos_de_atencao": [
+        "Lucas Moreira está em 60,2% da meta; faltam R$ 15.612,46.",
+        "Kaique Ramos está em 63,7% da meta; faltam R$ 14.793,85.",
+        "Vanessa Brito está em 65,8% da meta; faltam R$ 11.381,86.",
+        "A semana caiu 11,1% contra a anterior."
+      ],
+      "recomendacoes": [
+        "Priorizar o acompanhamento das lojas ou vendedores com menor atingimento.",
+        "Revisar com o time o que explica a queda da semana."
+      ],
+      "numeros_citados": [
+        "326.697,48",
+        "103,0",
+        "11,1",
+        "164,9",
+        "327,47",
+        "60,2",
+        "15.612,46",
+        "63,7",
+        "14.793,85",
+        "65,8",
+        "11.381,86"
+      ],
+      "aviso": null
+    }
+  }
+}
