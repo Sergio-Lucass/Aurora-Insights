@@ -22,3 +22,7 @@ e o que aprendeu. Errar faz parte; o que conta é o que você fez com o erro.
 - **Deu errado:** Não foram encontrados problemas nos dados: a validação terminou com 0 erros e 0 avisos, além de 7 observações sobre características da base. Para verificar o comportamento do sistema diante de situações inválidas, testei seis cenários: diretório inexistente, coluna faltando, chave duplicada, data fora do formato esperado, número inteiro com casas decimais e relatório de validação com erros. Em todos os casos, o sistema bloqueou a inicialização corretamente.
 
 - **Aprendi:** Aprendi a importância de realizar conversões explícitas dos dados, evitando que o Pandas interprete informações inválidas como valores plausíveis. Também compreendi algumas características importantes da base: existem 5.731 dias de escala sem venda, que devem ser considerados na análise de conversão; 872 dias sem atendimento, nos quais não existe base de cálculo para essa métrica; e 8 lojas sem histórico do ano anterior, fazendo com que a comparação anual seja possível apenas para as outras 112 lojas.
+
+## 2026-11-10
+
+- Estou fazendo anotações, amanhã farei o diario do dia 10/11/2026.
