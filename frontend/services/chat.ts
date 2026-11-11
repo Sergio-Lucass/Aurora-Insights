@@ -1,5 +1,4 @@
 import { consultarSaude, listarPerfis, obterDashboard, pedirInsights } from "./api";
-import { baseDaDemo } from "@/lib/mocks";
 import type { DashboardResposta, InsightsResposta, ListaPerfisResposta } from "@/types/api";
 import type { EstadoDaBase } from "@/types/chat";
 
@@ -8,24 +7,35 @@ import type { EstadoDaBase } from "@/types/chat";
  *
  * Existem dois modos:
  *
- * - `exemplo` (padrão): lê `lib/mocks/base-da-demo.json`, capturado da API real.
- *   É o modo da T7: a interface pode ser revisada no VS Code sem backend no ar e
- *   sem gastar cota da DeepSeek.
- * - `api`: chama a API de verdade (`/api/profiles`, `/api/dashboard/{perfil}`,
- *   `/api/insights` e `/api/health`). É o modo da T8, ligado por
- *   `NEXT_PUBLIC_USAR_MOCKS=false`.
+ * - `api` (padrão a partir da T8): chama a API de verdade (`/api/profiles`,
+ *   `/api/dashboard/{perfil}`, `/api/insights` e `/api/health`). É o modo da
+ *   demonstração: número calculado no backend, texto da IA.
+ * - `exemplo`: lê `lib/mocks/base-da-demo.json`, capturado da API real. Serve
+ *   para revisar a interface sem backend no ar e sem gastar cota da DeepSeek,
+ *   ligado por `NEXT_PUBLIC_USAR_MOCKS=true`.
  *
- * Por que essa camada existe: a T8 não deve reescrever componente nenhum. Ela
- * troca a variável de ambiente e a interface passa a falar com o servidor, com o
- * mesmo contrato (`DashboardResposta` / `InsightsResposta`) e os mesmos estados
- * de carregamento e erro.
+ * A troca é uma variável de ambiente porque os dois modos expõem exatamente o
+ * mesmo contrato (`DashboardResposta` / `InsightsResposta`). Componente nenhum
+ * sabe qual está ativo.
  */
 
-const USAR_DADOS_DE_EXEMPLO = process.env.NEXT_PUBLIC_USAR_MOCKS !== "false";
+const USAR_DADOS_DE_EXEMPLO = process.env.NEXT_PUBLIC_USAR_MOCKS === "true";
 
 export const MODO_DE_DADOS: "exemplo" | "api" = USAR_DADOS_DE_EXEMPLO
   ? "exemplo"
   : "api";
+
+/**
+ * Carrega o fixture só quando o modo de exemplo está ligado.
+ *
+ * O `import()` dinâmico é deliberado: o arquivo tem ~72 KB e, num `import`
+ * estático, ele entraria no bundle de quem usa a API de verdade — peso morto na
+ * demo. Assim ele vira um chunk carregado sob demanda.
+ */
+async function carregarFixture() {
+  const { baseDaDemo } = await import("@/lib/mocks");
+  return baseDaDemo;
+}
 
 /**
  * Aviso que acompanha toda resposta de exemplo com pergunta livre.
@@ -35,7 +45,7 @@ export const MODO_DE_DADOS: "exemplo" | "api" = USAR_DADOS_DE_EXEMPLO
  */
 const AVISO_DE_EXEMPLO =
   "Resposta de exemplo: nesta etapa a interface usa dados capturados da API. " +
-  "A pergunta livre será enviada ao endpoint de insights na T8.";
+  "Perguntas livres são respondidas pela IA quando o modo é `api`.";
 
 export interface ResumoDoPerfil {
   painel: DashboardResposta;
@@ -45,7 +55,8 @@ export interface ResumoDoPerfil {
 /** Perfis disponíveis na demo (lista fechada, resolvida pelo servidor). */
 export async function listarPerfisDisponiveis(): Promise<ListaPerfisResposta> {
   if (USAR_DADOS_DE_EXEMPLO) {
-    return { perfis: baseDaDemo.perfis };
+    const base = await carregarFixture();
+    return { perfis: base.perfis };
   }
   return listarPerfis();
 }
@@ -64,19 +75,24 @@ export async function gerarResumoDoPerfil(
     return resumoDeExemplo(perfil, pergunta);
   }
 
-  const painel = await obterDashboard(perfil);
-  const insights = await pedirInsights({ perfil, pergunta: pergunta ?? null });
+  // As duas chamadas são independentes. Em paralelo, a espera é a da mais lenta
+  // (a IA pode levar segundos), e não a soma do painel com o resumo.
+  const [painel, insights] = await Promise.all([
+    obterDashboard(perfil),
+    pedirInsights({ perfil, pergunta: pergunta ?? null }),
+  ]);
   return { painel, insights };
 }
 
 /** Estado da base para o rodapé: modo, hash e resumo da validação. */
 export async function obterEstadoDaBase(): Promise<EstadoDaBase> {
   if (USAR_DADOS_DE_EXEMPLO) {
+    const base = await carregarFixture();
     return {
       modo: "exemplo",
-      hashBase: baseDaDemo.hash_base,
-      dataReferencia: baseDaDemo.data_referencia,
-      validacao: baseDaDemo.validacao,
+      hashBase: base.hash_base,
+      dataReferencia: base.data_referencia,
+      validacao: base.validacao,
     };
   }
 
@@ -106,8 +122,9 @@ async function resumoDeExemplo(
 ): Promise<ResumoDoPerfil> {
   await esperar(350);
 
-  const painel = baseDaDemo.paineis[perfil];
-  const insights = baseDaDemo.insights[perfil];
+  const base = await carregarFixture();
+  const painel = base.paineis[perfil];
+  const insights = base.insights[perfil];
 
   if (!painel || !insights) {
     throw new Error(`Sem dados de exemplo para o perfil "${perfil}".`);

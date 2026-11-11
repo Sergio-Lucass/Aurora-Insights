@@ -7,6 +7,8 @@ import {
   formatarPercentual,
   formatarValor,
 } from "@/lib/formatacao";
+import { MedidorDeAtingimento } from "@/components/metrics/medidor-de-atingimento";
+import { MetricCard } from "@/components/metrics/metric-card";
 import type { DashboardResposta, InsightsResposta } from "@/types/api";
 
 /**
@@ -34,6 +36,10 @@ export function BalaoDeResumo({
   insights: InsightsResposta;
 }) {
   const { periodo, meta, indicadores } = painel;
+
+  // A comissão só vem preenchida para quem também vende (o gerente Diego).
+  // `null` significa "não existe para este perfil" — não é zero.
+  const comissaoPropria = painel.comissao_propria;
 
   return (
     <div className="space-y-2.5">
@@ -66,17 +72,25 @@ export function BalaoDeResumo({
 
       <p className="text-sm leading-snug">{insights.resumo}</p>
 
-      <div className="rounded-lg bg-muted/60 px-2.5 py-2">
-        <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
-          Meta do período
-        </p>
-        <p className="text-sm font-medium">
-          {formatarMoeda(meta.valor)} · {formatarPercentual(meta.atingimento)}
-        </p>
-        {meta.observacao && (
-          <p className="text-[11px] leading-snug text-muted-foreground">
-            {meta.observacao}
-          </p>
+      <div className="space-y-1.5">
+        <MetricCard
+          rotulo="Meta do período"
+          valor={formatarMoeda(meta.valor)}
+          detalhe={
+            meta.observacao
+              ? `${formatarPercentual(meta.atingimento)} da meta · ${meta.observacao}`
+              : `${formatarPercentual(meta.atingimento)} da meta`
+          }
+        >
+          <MedidorDeAtingimento atingimento={meta.atingimento} />
+        </MetricCard>
+
+        {comissaoPropria !== null && (
+          <MetricCard
+            rotulo="Sua comissão"
+            valor={formatarMoeda(comissaoPropria)}
+            detalhe="só o seu perfil vê este valor"
+          />
         )}
       </div>
 
