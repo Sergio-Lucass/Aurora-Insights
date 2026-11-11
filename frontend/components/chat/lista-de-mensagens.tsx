@@ -29,9 +29,15 @@ export function ListaDeMensagens({
   const fim = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // `block: "end"` mantém o fim da conversa visível sem animação longa, que em
-    // mensagem grande faria a tela parecer lenta.
-    fim.current?.scrollIntoView({ block: "end" });
+    // `block: "end"` mantém o fim da conversa visível. A rolagem é suave quando
+    // o sistema permite animação; com `prefers-reduced-motion`, salta direto.
+    const suave =
+      typeof window !== "undefined" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    fim.current?.scrollIntoView({
+      block: "end",
+      behavior: suave ? "smooth" : "auto",
+    });
   }, [mensagens.length, enviando, erro]);
 
   return (
