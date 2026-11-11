@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import type { PerfilResposta } from "@/types/api";
 
 /**
- * Seletor dos três perfis da demo (Marcos, Patrícia, Diego).
+ * Seletor dos perfis da demo (Marcos, Patrícia, Diego e Bianca).
  *
  * A lista vem de `/api/profiles`, que resolve o escopo no servidor. Este
  * componente não monta escopo nem filtra dado: só escolhe qual conversa abrir.
@@ -47,7 +47,7 @@ export function SeletorDePerfil({
                 selecionado ? "text-primary-foreground/80" : "text-muted-foreground",
               )}
             >
-              {perfil.escopo}
+              {rotuloDoEscopo(perfil)}
             </span>
           </button>
         );
@@ -58,4 +58,15 @@ export function SeletorDePerfil({
 
 function primeiroNome(nome: string): string {
   return nome.split(" ")[0] ?? nome;
+}
+
+/**
+ * Rótulo curto do escopo, para caber no seletor do celular.
+ *
+ * `escopo` cru só é legível para rede, regional e loja. Na visão do vendedor o
+ * CSV guarda o código da pessoa (`C0031`), que não diz nada a quem está lendo a
+ * tela: ali o rótulo diz o que importa — os números são só os dela.
+ */
+function rotuloDoEscopo(perfil: PerfilResposta): string {
+  return perfil.escopo_tipo === "vendedor" ? "só a minha" : perfil.escopo;
 }

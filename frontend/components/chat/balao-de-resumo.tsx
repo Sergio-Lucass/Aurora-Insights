@@ -37,8 +37,8 @@ export function BalaoDeResumo({
 }) {
   const { periodo, meta, indicadores } = painel;
 
-  // A comissão só vem preenchida para quem também vende (o gerente Diego).
-  // `null` significa "não existe para este perfil" — não é zero.
+  // A comissão só vem preenchida para quem também vende (o gerente Diego e a
+  // vendedora Bianca). `null` significa "não existe para este perfil" — não é zero.
   const comissaoPropria = painel.comissao_propria;
 
   return (

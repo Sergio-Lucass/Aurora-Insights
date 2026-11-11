@@ -37,7 +37,7 @@ afterEach(() => {
 });
 
 describe("fonte de dados: modo de exemplo", () => {
-  it("lista os três perfis da captura", async () => {
+  it("lista os quatro perfis da captura", async () => {
     vi.stubEnv("NEXT_PUBLIC_USAR_MOCKS", "true");
     const { listarPerfisDisponiveis, MODO_DE_DADOS } = await import("@/services/chat");
 
@@ -48,8 +48,40 @@ describe("fonte de dados: modo de exemplo", () => {
       "marcos",
       "patricia",
       "diego",
+      "bianca",
     ]);
-    expect(perfis.map((perfil) => perfil.escopo)).toEqual(["rede", "R1", "L004"]);
+    expect(perfis.map((perfil) => perfil.escopo)).toEqual([
+      "rede",
+      "R1",
+      "L004",
+      "C0031",
+    ]);
+    // O seletor precisa do tipo do escopo: `C0031` sozinho não é legível.
+    expect(perfis.map((perfil) => perfil.escopo_tipo)).toEqual([
+      "rede",
+      "regional",
+      "loja",
+      "vendedor",
+    ]);
+  });
+
+  it("a vendedora recebe só os próprios números no exemplo", async () => {
+    vi.stubEnv("NEXT_PUBLIC_USAR_MOCKS", "true");
+    const { gerarResumoDoPerfil } = await import("@/services/chat");
+    vi.useFakeTimers();
+
+    const promessa = gerarResumoDoPerfil("bianca");
+    await vi.advanceTimersByTimeAsync(500);
+    const { painel } = await promessa;
+
+    expect(painel.escopo.tipo).toBe("vendedor");
+    expect(painel.ranking).toHaveLength(0);
+    expect(painel.comissao_propria).toBeCloseTo(1675.71, 2);
+    expect(painel.data_limite).toBe("2026-11-01");
+
+    const valorVendido = painel.indicadores.find((item) => item.chave === "valor_vendido");
+    expect(valorVendido?.valor).toBeCloseTo(45856.89, 2);
+    expect(JSON.stringify(painel)).not.toContain("C0034");
   });
 
   it("devolve painel e resumo do período com os números da base", async () => {
@@ -68,6 +100,7 @@ describe("fonte de dados: modo de exemplo", () => {
     expect(valorVendido?.valor).toBeCloseTo(326697.48, 2);
     expect(insights.perfil).toBe("diego");
     expect(insights.resumo.length).toBeGreaterThan(20);
+    expect(painel.data_limite).toBe("2026-11-01");
   });
 
   it("avisa que a resposta de pergunta livre é de exemplo", async () => {

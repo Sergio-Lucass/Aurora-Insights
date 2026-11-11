@@ -11,7 +11,8 @@ valor   significado                                 recorte devolvido
 ``R1``    uma regional                               as lojas da regional
 ``L004,L011,L017``  lista explícita de lojas        exatamente essas lojas
 ``L004``  uma loja                                   uma loja
-``C0003`` o próprio vendedor                        (ainda não exposto)
+``C0031`` o próprio vendedor                        a loja onde a pessoa trabalha,
+                                                    tipo ``vendedor``
 ======  ==========================================  ==========================
 
 Na versão anterior isso era uma cadeia de ``if/elif`` dentro de uma função só.
@@ -36,6 +37,8 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from typing import Final
+
+import pandas as pd
 
 from app.data.loader import DadosAurora
 from app.erros import EscopoInvalido
@@ -128,12 +131,15 @@ class EscopoLoja(ResolvedorDeEscopo):
 
 
 class EscopoVendedor(ResolvedorDeEscopo):
-    """``C0003``: o próprio vendedor.
+    """``C0031``: o próprio vendedor.
 
-    A base permite ("quanto falta para a minha meta", "minha comissão"), mas a
-    demo tem três perfis e essa visão não está exposta. Declarar a classe agora
-    mantém a decisão visível: falha fechado com mensagem própria em vez de cair
-    no "escopo não reconhecido".
+    O recorte devolvido é a loja onde a pessoa trabalha, porque as comparações de
+    semana e domingo são consultadas por loja. O que limita a visão **não** é essa
+    tupla: é o filtro por ``vendedor_id`` que ``paineis`` aplica quando o perfil é
+    de visão própria. Assim a pessoa vê os próprios números, nunca os do time.
+
+    Falha fechado em dois casos: vendedor fora do cadastro e vendedor desligado
+    da rede (que continua na lista, mas não deve receber número).
     """
 
     tipo = "vendedor"
@@ -144,7 +150,15 @@ class EscopoVendedor(ResolvedorDeEscopo):
     def resolver(
         self, dados: DadosAurora, escopo: str
     ) -> tuple[tuple[str, ...], str]:
-        raise EscopoInvalido(f"escopo de vendedor ainda não exposto na demo: {escopo}")
+        pessoa = dados.vendedores[dados.vendedores["vendedor_id"] == escopo]
+        if pessoa.empty:
+            raise EscopoInvalido(f"vendedor não encontrado no cadastro: {escopo}")
+
+        linha = pessoa.iloc[0]
+        if not pd.isna(linha["data_desligamento"]):
+            raise EscopoInvalido(f"vendedor desligado da rede: {escopo}")
+
+        return (str(linha["loja_id"]),), self.tipo
 
 
 # Ordem de precedência. A lista vem antes da loja única porque "L004,L011"

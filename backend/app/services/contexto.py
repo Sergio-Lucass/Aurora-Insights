@@ -24,10 +24,9 @@ import re
 from typing import Any
 
 from app.services.formatacao import (
-    formatar_inteiro,
     formatar_moeda,
     formatar_percentual,
-    formatar_razao,
+    formatar_por_unidade,
     formatar_variacao,
 )
 
@@ -117,15 +116,9 @@ def _formatar_indicador(item: dict[str, Any]) -> dict[str, Any]:
 
 
 def _formatar_valor(valor: Any, unidade: Any) -> str | None:
-    if valor is None:
-        return None
-    if unidade == "BRL":
-        return formatar_moeda(valor)
-    if unidade == "unidade":
-        return formatar_inteiro(valor)
-    if unidade == "razao":
-        return formatar_razao(valor)
-    return formatar_percentual(valor)
+    # A regra de unidade -> texto vive em `formatacao.formatar_por_unidade`,
+    # porque o fallback escreve os mesmos números sem passar pela IA.
+    return formatar_por_unidade(valor, unidade)
 
 
 def _formatar_meta(meta: dict[str, Any]) -> dict[str, Any]:

@@ -14,7 +14,10 @@ Regras de conteúdo fixadas para a demo:
 - a semana é a de 26/10 a 01/11 comparada a 19/25/10;
 - o domingo entra como nota, porque as lojas de rua não abrem;
 - a comparação ano a ano usa 364 dias (mesmo dia da semana);
-- a comissão de terceiros não é exibida; só a do próprio perfil.
+- a comissão de terceiros não é exibida; só a do próprio perfil;
+- a visão do próprio vendedor mostra só os números da pessoa: sem ranking de
+  colegas, sem comparação ano a ano (a base anterior é por loja) e com a comissão
+  própria no lugar do ranking.
 """
 
 from __future__ import annotations
@@ -63,13 +66,14 @@ def montar_painel(
     `lojas=None` evita filtrar 120 códigos em cada consulta; para regional e
     loja, a tupla do perfil é usada em todos os cálculos.
     """
-    lojas_do_recorte = None if perfil.tipo_escopo == "rede" else perfil.lojas
+    # O filtro é a única definição de "de quem são os números": a rede inteira,
+    # as lojas do perfil ou uma pessoa. Na visão do próprio vendedor o recorte é o
+    # `vendedor_id`, não a loja — somar a loja entregaria o resultado do time.
+    filtro = _filtro_do_recorte(perfil)
 
-    periodo = metricas.resumo_do_periodo(
-        dados, mes, data_limite, lojas=lojas_do_recorte
-    )
-    totais = metricas.totais(dados, mes, data_limite, lojas=lojas_do_recorte)
-    meta = metricas.meta_do_escopo(dados, mes, lojas=lojas_do_recorte)
+    periodo = metricas.resumo_do_periodo(dados, mes, data_limite, **filtro)
+    totais = metricas.totais(dados, mes, data_limite, **filtro)
+    meta = metricas.meta_do_escopo(dados, mes, **filtro)
     atingimento = metricas.atingimento(totais.valor_vendido, meta)
 
     # O ranking é delegado ao construtor do tipo de escopo: lojas para rede e
@@ -85,7 +89,12 @@ def montar_painel(
     # mês estivesse fechado. O ranking continua disponível, mas os destaques são
     # suprimidos e o alerta de mês parcial assume o lugar dos alertas de meta.
     destaques = [] if periodo["parcial"] else _montar_destaques(ranking)
-    alertas = _montar_alertas(ranking, periodo)
+
+    # Os alertas nascem do ranking (quem está abaixo de 90% no recorte). Sem
+    # ranking — a visão do próprio vendedor — o alerta é sobre a própria meta.
+    alertas = _montar_alertas(ranking, periodo) or _alerta_da_propria_meta(
+        perfil, meta, atingimento, totais.valor_vendido
+    )
 
     return {
         # `Perfil.como_dicionario()` é a única definição dos campos públicos do
@@ -97,6 +106,9 @@ def montar_painel(
             "quantidade_lojas": len(perfil.lojas),
         },
         "data_referencia": data_referencia.isoformat(),
+        # Último dia com venda na base. Sem ele, a interface não consegue
+        # responder "e hoje?" sem supor que a data de referência é o último dia.
+        "data_limite": data_limite.isoformat(),
         "periodo": periodo,
         "indicadores": _montar_indicadores(totais),
         "meta": {
@@ -108,9 +120,11 @@ def montar_painel(
                 else "Mês fechado."
             ),
         },
-        # A comissão é sempre a do próprio perfil. Para Marcos e Patrícia,
-        # `vendedor_id` é nulo e o campo fica nulo.
-        "comissao_propria": _comissao_propria(dados, perfil, mes, data_limite),
+        # A comissão é sempre a do próprio perfil. Marcos e Patrícia não têm
+        # `vendedor_id` e o campo fica nulo; Diego e Bianca recebem a sua.
+        "comissao_propria": _comissao_propria(
+            dados, perfil, mes, data_limite, totais=totais, meta=meta
+        ),
         "comparacoes": comparacoes,
         "ranking": ranking,
         "destaques": destaques,
@@ -215,18 +229,18 @@ def _comparar_semana(
     dados: DadosAurora, perfil: Perfil, data_limite: date
 ) -> dict[str, object]:
     """Últimos sete dias contra os sete anteriores (26/10–01/11 vs 19–25/10)."""
-    lojas = _lojas_do_recorte(dados, perfil)
+    filtro = _filtro_do_recorte(perfil)
     fim = data_limite
     inicio = fim - timedelta(days=6)
     anterior_fim = inicio - timedelta(days=1)
     anterior_inicio = anterior_fim - timedelta(days=6)
 
     atual = _somar_serie(
-        metricas.serie_diaria(dados, lojas=lojas, inicio=inicio, fim=fim)
+        metricas.serie_diaria(dados, **filtro, inicio=inicio, fim=fim)
     )
     anterior = _somar_serie(
         metricas.serie_diaria(
-            dados, lojas=lojas, inicio=anterior_inicio, fim=anterior_fim
+            dados, **filtro, inicio=anterior_inicio, fim=anterior_fim
         )
     )
 
@@ -253,11 +267,10 @@ def _comparar_domingo(
     É uma nota de rodapé: em 01/11 as lojas de rua estão fechadas, então o
     número não deve ser lido como queda de venda.
     """
-    lojas = _lojas_do_recorte(dados, perfil)
     domingo = _ultimo_domingo(data_limite)
     anterior = domingo - timedelta(days=7)
     serie = metricas.serie_diaria(
-        dados, lojas=lojas, inicio=anterior, fim=domingo
+        dados, **_filtro_do_recorte(perfil), inicio=anterior, fim=domingo
     )
     atual = _valor_no_dia(serie, domingo)
     valor_anterior = _valor_no_dia(serie, anterior)
@@ -303,6 +316,21 @@ def _comparar_ano_anterior(
             "valor_anterior": None,
             "variacao": None,
             "observacao": "Mês parcial: comparação ano a ano não é exibida.",
+        }
+
+    if perfil.visao_propria:
+        # `vendas_loja_ano_anterior.csv` é agregado por loja: não existe versão por
+        # vendedor. Usar a da loja atribuiria a esta pessoa o resultado do time.
+        return {
+            "nome": "ano_anterior",
+            "periodo_atual": mes,
+            "periodo_anterior": "mesma janela de 364 dias antes",
+            "valor_atual": None,
+            "valor_anterior": None,
+            "variacao": None,
+            "observacao": (
+                "A base do ano anterior é por loja: não há comparação por vendedor."
+            ),
         }
 
     permitidas = set(_lojas_do_recorte(dados, perfil))
@@ -460,6 +488,36 @@ def _montar_alertas(
     return alertas
 
 
+def _alerta_da_propria_meta(
+    perfil: Perfil,
+    meta: float | None,
+    atingimento: float | None,
+    valor_vendido: float,
+) -> list[dict[str, object]]:
+    """Alerta da própria meta, para a visão que não tem ranking.
+
+    Só existe abaixo do limite de atenção: acima dele não há ponto de atenção a
+    destacar, e um alerta de "faltam R$ 0,00" seria ruído.
+    """
+    if not perfil.visao_propria or meta is None or atingimento is None:
+        return []
+    if atingimento >= LIMITE_ATENCAO:
+        return []
+
+    falta = max(float(meta) - float(valor_vendido), 0.0)
+    return [
+        {
+            "tipo": "abaixo_da_meta",
+            "mensagem": (
+                f"Você está em {formatar_percentual(atingimento)} da sua meta; "
+                f"faltam {formatar_moeda(falta)}."
+            ),
+            "referencia": perfil.vendedor_id,
+            "falta_para_meta": round(falta, 2),
+        }
+    ]
+
+
 def _montar_meta_info(
     dados: DadosAurora,
     perfil: Perfil,
@@ -486,6 +544,22 @@ def _montar_meta_info(
 
     if _tem_loja_de_rua(dados, perfil):
         adicionar("Lojas de rua não abrem aos domingos.")
+
+    if perfil.visao_propria:
+        adicionar(
+            f"A visão é individual: cobre apenas as suas vendas na loja "
+            f"{perfil.lojas[0]}. O desempenho e a meta dos colegas não são exibidos."
+        )
+        adicionar(
+            "Não há ranking nesta visão: comparar vendedores exporia o resultado deles."
+        )
+        adicionar(
+            "A comissão exibida é a sua: 3% do valor vendido, mais o prêmio quando "
+            "a meta do mês é batida."
+        )
+        adicionar(
+            "A comparação ano a ano é por loja; não existe versão por vendedor na base."
+        )
 
     ano_anterior = next(
         (item for item in comparacoes if item["nome"] == "ano_anterior"), None
@@ -522,14 +596,28 @@ def _montar_meta_info(
 
 
 def _comissao_propria(
-    dados: DadosAurora, perfil: Perfil, mes: str, data_limite: date
+    dados: DadosAurora,
+    perfil: Perfil,
+    mes: str,
+    data_limite: date,
+    *,
+    totais: metricas.Indicadores,
+    meta: float | None,
 ) -> float | None:
     """Comissão do próprio perfil, nunca de terceiros.
 
-    Marcos e Patrícia não têm `vendedor_id`; Diego tem (C0030). A função procura
-    apenas a linha do próprio `vendedor_id` no recorte da loja.
+    Marcos e Patrícia não têm `vendedor_id` e ficam sem o campo. Diego (gerente,
+    C0030) e Bianca (vendedora, C0031) têm: a comissão é a da própria linha de
+    venda no mês, com a meta que aquele perfil persegue.
     """
-    if perfil.vendedor_id is None or perfil.tipo_escopo != "loja":
+    if perfil.vendedor_id is None:
+        return None
+
+    # Visão própria: os totais já são só da pessoa; não há por que varrer a loja.
+    if perfil.visao_propria:
+        return metricas.comissao(totais.valor_vendido, meta)
+
+    if perfil.tipo_escopo != "loja":
         return None
 
     for linha in metricas.por_vendedor(
@@ -538,6 +626,20 @@ def _comissao_propria(
         if linha["vendedor_id"] == perfil.vendedor_id:
             return float(linha["comissao"])
     return None
+
+
+def _filtro_do_recorte(perfil: Perfil) -> dict[str, object]:
+    """De quem são os números: a rede inteira, as lojas do perfil ou uma pessoa.
+
+    Devolve sempre as duas chaves para poder ser usado como ``**filtro`` nas
+    funções de `metricas`, que aceitam `lojas` e `vendedor` opcionais.
+    """
+    if perfil.visao_propria:
+        return {"lojas": None, "vendedor": perfil.vendedor_id}
+    return {
+        "lojas": None if perfil.tipo_escopo == "rede" else perfil.lojas,
+        "vendedor": None,
+    }
 
 
 def _lojas_do_recorte(dados: DadosAurora, perfil: Perfil) -> list[str]:

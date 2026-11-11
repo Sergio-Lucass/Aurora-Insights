@@ -4,9 +4,10 @@ O frontend escolhe apenas o identificador do perfil. Quem decide o que aquele
 perfil pode ver é o servidor: o ``escopo`` é lido de ``usuarios.csv``, conforme o
 dicionário de dados do desafio.
 
-A demo expõe três perfis fixos (``marcos``, ``patricia``, ``diego``). O mapa de
-identificadores é fixo, mas o escopo não é duplicado no código: ele vem do CSV.
-Assim, se o cadastro mudar, a API acompanha sem editar duas fontes de verdade.
+A demo expõe quatro perfis fixos (``marcos``, ``patricia``, ``diego`` e
+``bianca``). O mapa de identificadores é fixo, mas o escopo não é duplicado no
+código: ele vem do CSV. Assim, se o cadastro mudar, a API acompanha sem editar
+duas fontes de verdade.
 
 A conversão de ``escopo`` em lista de lojas **não** acontece mais aqui: cada
 forma de escopo é uma classe em ``app/services/escopos.py`` (polimorfismo). Este
@@ -43,12 +44,16 @@ __all__ = [
 ]
 
 # Identificador usado na URL -> usuario_id em usuarios.csv.
-# A lista é fechada porque a demo tem três pessoas; qualquer outro identificador
-# é recusado antes de calcular qualquer número.
+# A lista é fechada porque a demo tem quatro pessoas; qualquer outro
+# identificador é recusado antes de calcular qualquer número.
+#
+# `bianca` é a visão do próprio vendedor: o briefing do Desafio 2 pede que o
+# vendedor saiba quanto falta para a meta e que não veja a comissão do colega.
 PERFIS_DA_DEMO: Final[tuple[tuple[str, str], ...]] = (
     ("marcos", "U0001"),
     ("patricia", "U0003"),
     ("diego", "U0075"),
+    ("bianca", "U0076"),
 )
 
 
@@ -65,6 +70,17 @@ class Perfil:
     lojas: tuple[str, ...]
     vendedor_id: str | None
 
+    @property
+    def visao_propria(self) -> bool:
+        """A pessoa está olhando para os próprios números, não para os de outros.
+
+        Existe como propriedade para que os módulos de apresentação não comparem
+        texto de ``tipo_escopo``. É a diferença que decide três coisas no painel:
+        não há ranking de colegas, o alerta é sobre a própria meta e a comissão é
+        a sua.
+        """
+        return self.tipo_escopo == "vendedor"
+
     def como_dicionario(self) -> dict[str, str | None]:
         """Representação pública do perfil (o que pode sair na resposta HTTP).
 
@@ -78,12 +94,15 @@ class Perfil:
             "nome": self.nome,
             "papel": self.papel,
             "escopo": self.escopo,
+            # O cliente precisa saber o *tipo* do escopo para rotular a tela:
+            # "C0031" sozinho não diz nada a quem lê o cabeçalho do chat.
+            "escopo_tipo": self.tipo_escopo,
             "vendedor_id": self.vendedor_id,
         }
 
 
 def listar_perfis(dados: DadosAurora) -> list[Perfil]:
-    """Resolve os três perfis da demo, na ordem em que aparecem na URL."""
+    """Resolve os perfis da demo, na ordem em que aparecem na URL."""
     return [resolver_perfil(dados, identificador) for identificador, _ in PERFIS_DA_DEMO]
 
 
@@ -103,7 +122,7 @@ def resolver_perfil(dados: DadosAurora, identificador: str) -> Perfil:
 
     cadastro = dados.usuarios[dados.usuarios["usuario_id"] == usuario_id]
     if cadastro.empty:
-        # Isso só acontece se a base for trocada por outra sem os três usuários.
+        # Isso só acontece se a base for trocada por outra sem os perfis da demo.
         raise EscopoInvalido(f"usuário {usuario_id} não encontrado em usuarios.csv")
 
     linha = cadastro.iloc[0]
@@ -113,8 +132,9 @@ def resolver_perfil(dados: DadosAurora, identificador: str) -> Perfil:
     # Nenhum `if` sobre o formato do escopo vive mais neste módulo.
     lojas, tipo_escopo = resolver_escopo(dados, escopo)
 
-    # `vendedor_id` só existe para quem também vende (o gerente Diego, por
-    # exemplo). É usado exclusivamente para mostrar a comissão do próprio perfil.
+    # `vendedor_id` só existe para quem também vende (o gerente Diego e a
+    # vendedora Bianca, por exemplo). É usado exclusivamente para mostrar a
+    # comissão do próprio perfil e, na visão própria, para recortar as vendas.
     vendedor_id = None if pd.isna(linha["vendedor_id"]) else str(linha["vendedor_id"])
 
     return Perfil(

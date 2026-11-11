@@ -69,14 +69,14 @@ def test_loja_rankeia_vendedores_com_meta(dados: DadosAurora) -> None:
 
 def test_tipo_de_escopo_sem_construtor_falha_fechado(dados: DadosAurora) -> None:
     perfil = Perfil(
-        identificador="bianca",
+        identificador="x",
         usuario_id="U9999",
-        nome="Bianca",
+        nome="X",
         papel="vendedor",
-        escopo="C0003",
-        tipo_escopo="vendedor",
+        escopo="X9",
+        tipo_escopo="inexistente",
         lojas=("L004",),
-        vendedor_id="C0003",
+        vendedor_id="C9999",
     )
 
     with pytest.raises(EscopoInvalido, match="sem ranking definido"):
@@ -102,10 +102,16 @@ def test_ranking_de_vendedores_sem_loja_falha_fechado(dados: DadosAurora) -> Non
 def test_catalogo_cobre_todos_os_tipos_de_escopo_existentes() -> None:
     """Um tipo novo em ``escopos`` sem construtor seria um erro silencioso.
 
-    ``vendedor`` é a exceção deliberada: o escopo existe no cadastro, mas ainda
-    não é exposto na demo, e ``resolver_escopo`` já falha antes de chegar ao
-    ranking.
+    ``vendedor`` deixou de ser exceção quando a visão do próprio vendedor passou a
+    existir: ela tem construtor próprio (``SemRanking``), que devolve lista vazia
+    de propósito.
     """
     tipos_de_escopo = {resolvedor.tipo for resolvedor in RESOLVEDORES_DE_ESCOPO}
 
-    assert tipos_de_escopo - {"vendedor"} == set(rankings.CONSTRUTORES)
+    assert tipos_de_escopo == set(rankings.CONSTRUTORES)
+
+
+def test_visao_propria_nao_tem_ranking_de_colegas(dados: DadosAurora) -> None:
+    perfil = resolver_perfil(dados, "bianca")
+
+    assert rankings.construir_ranking(dados, perfil, MES, DATA_LIMITE) == []

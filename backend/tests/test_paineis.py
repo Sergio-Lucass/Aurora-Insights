@@ -8,6 +8,8 @@ novembro sempre parcial e comparação ano a ano em 364 dias.
 
 from __future__ import annotations
 
+import json
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -58,6 +60,11 @@ def painel_patricia(dados: DadosAurora) -> dict:
 @pytest.fixture(scope="module")
 def painel_diego(dados: DadosAurora) -> dict:
     return _painel(dados, resolver_perfil(dados, "diego"))
+
+
+@pytest.fixture(scope="module")
+def painel_bianca(dados: DadosAurora) -> dict:
+    return _painel(dados, resolver_perfil(dados, "bianca"))
 
 
 def test_diretor_recebe_a_rede_inteira(painel_marcos: dict) -> None:
@@ -190,3 +197,85 @@ def test_mes_padrao_e_o_ultimo_mes_completo() -> None:
     assert metricas.mes_padrao(date(2026, 11, 1)) == "2026-10"
     assert metricas.mes_padrao(date(2026, 10, 31)) == "2026-10"
     assert metricas.mes_padrao(date(2026, 9, 30)) == "2026-09"
+
+
+# ---------------------------------------------------------------------------
+# Visão do próprio vendedor
+# ---------------------------------------------------------------------------
+
+
+def test_vendedor_ve_so_o_proprio_resultado(painel_bianca: dict) -> None:
+    """O recorte é a pessoa: se fosse a loja, o número seria o de Diego."""
+    assert painel_bianca["escopo"]["tipo"] == "vendedor"
+    assert _indicador(painel_bianca, "valor_vendido")["valor"] == pytest.approx(
+        45_856.89, abs=0.01
+    )
+    # A loja inteira vendeu 326.697,48 em outubro: se o filtro vazasse, seria este.
+    assert _indicador(painel_bianca, "valor_vendido")["valor"] != pytest.approx(
+        326_697.48, abs=0.01
+    )
+
+
+def test_vendedor_usa_a_propria_meta(painel_bianca: dict) -> None:
+    # Meta individual de C0031 em outubro, de `metas_vendedor.csv`.
+    assert painel_bianca["meta"]["valor"] == pytest.approx(40_782.86, abs=0.01)
+    assert painel_bianca["meta"]["atingimento"] == pytest.approx(1.1244, abs=1e-4)
+
+
+def test_vendedor_recebe_a_propria_comissao(painel_bianca: dict) -> None:
+    # 3% de 45.856,89 = 1.375,71, mais o prêmio porque a meta foi batida.
+    assert painel_bianca["comissao_propria"] == pytest.approx(1_675.71, abs=0.01)
+
+
+def test_vendedor_nao_recebe_ranking_nem_destaques(painel_bianca: dict) -> None:
+    # Comparar com colegas exporia o desempenho deles ao vendedor.
+    assert painel_bianca["ranking"] == []
+    assert painel_bianca["destaques"] == []
+
+
+def test_payload_do_vendedor_nao_carrega_outras_pessoas(painel_bianca: dict) -> None:
+    texto = json.dumps(painel_bianca, ensure_ascii=False)
+
+    # C0030 é o gerente; C0034 é o Lucas. Nenhum dos dois pertence à visão dela.
+    assert "C0030" not in texto
+    assert "C0034" not in texto
+    assert "Lucas" not in texto
+
+
+def test_vendedor_nao_tem_comparacao_ano_a_ano(painel_bianca: dict) -> None:
+    item = _comparacao(painel_bianca, "ano_anterior")
+
+    assert item["valor_atual"] is None
+    assert item["variacao"] is None
+    assert "por vendedor" in item["observacao"]
+
+
+def test_vendedor_tem_semana_e_domingo_proprios(painel_bianca: dict) -> None:
+    for nome in ("semana", "domingo"):
+        item = _comparacao(painel_bianca, nome)
+        assert item["valor_atual"] is not None
+        assert item["valor_atual"] < 326_697.48
+
+
+def test_vendedor_declara_o_que_nao_ve(painel_bianca: dict) -> None:
+    info = " ".join(painel_bianca["meta_info"])
+
+    assert "A visão é individual" in info
+    assert "Não há ranking" in info
+    assert "A comissão exibida é a sua" in info
+
+
+def test_vendedor_abaixo_da_meta_recebe_alerta_da_propria_meta(
+    dados: DadosAurora,
+) -> None:
+    """Sem ranking, o alerta tem de vir da própria meta."""
+    bianca = resolver_perfil(dados, "bianca")
+    # Lucas (C0034) vende na mesma loja e ficou em 60,2% da meta.
+    lucas = replace(bianca, identificador="lucas", nome="Lucas Moreira", vendedor_id="C0034")
+
+    painel = _painel(dados, lucas)
+
+    assert len(painel["alertas"]) == 1
+    assert painel["alertas"][0]["tipo"] == "abaixo_da_meta"
+    assert painel["alertas"][0]["mensagem"].startswith("Você está em 60,2%")
+    assert painel["alertas"][0]["falta_para_meta"] > 0
