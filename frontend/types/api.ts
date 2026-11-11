@@ -30,7 +30,7 @@ export interface ResumoValidacao {
 
 /** `GET /api/health` */
 export interface SaudeResposta {
-  situacao: "ok" | "degraded";
+  situacao: "ok" | "degradada";
   data_referencia: string;
   data_limite: string;
   diretorio_encontrado: boolean;
