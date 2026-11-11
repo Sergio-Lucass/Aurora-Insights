@@ -15,6 +15,7 @@
       "nome": "Marcos Albuquerque",
       "papel": "diretoria",
       "escopo": "rede",
+      "escopo_tipo": "rede",
       "vendedor_id": null
     },
     {
@@ -23,6 +24,7 @@
       "nome": "Patrícia Lemos",
       "papel": "regional",
       "escopo": "R1",
+      "escopo_tipo": "regional",
       "vendedor_id": null
     },
     {
@@ -31,7 +33,17 @@
       "nome": "Diego Furtado",
       "papel": "gerente",
       "escopo": "L004",
+      "escopo_tipo": "loja",
       "vendedor_id": "C0030"
+    },
+    {
+      "identificador": "bianca",
+      "usuario_id": "U0076",
+      "nome": "Bianca Rocha",
+      "papel": "vendedor",
+      "escopo": "C0031",
+      "escopo_tipo": "vendedor",
+      "vendedor_id": "C0031"
     }
   ],
   "paineis": {
@@ -42,6 +54,7 @@
         "nome": "Marcos Albuquerque",
         "papel": "diretoria",
         "escopo": "rede",
+        "escopo_tipo": "rede",
         "vendedor_id": null
       },
       "escopo": {
@@ -50,6 +63,7 @@
         "quantidade_lojas": 120
       },
       "data_referencia": "2026-11-02",
+      "data_limite": "2026-11-01",
       "periodo": {
         "mes": "2026-10",
         "inicio": "2026-10-01",
@@ -1564,6 +1578,7 @@
         "nome": "Patrícia Lemos",
         "papel": "regional",
         "escopo": "R1",
+        "escopo_tipo": "regional",
         "vendedor_id": null
       },
       "escopo": {
@@ -1572,6 +1587,7 @@
         "quantidade_lojas": 20
       },
       "data_referencia": "2026-11-02",
+      "data_limite": "2026-11-01",
       "periodo": {
         "mes": "2026-10",
         "inicio": "2026-10-01",
@@ -1956,6 +1972,7 @@
         "nome": "Diego Furtado",
         "papel": "gerente",
         "escopo": "L004",
+        "escopo_tipo": "loja",
         "vendedor_id": "C0030"
       },
       "escopo": {
@@ -1964,6 +1981,7 @@
         "quantidade_lojas": 1
       },
       "data_referencia": "2026-11-02",
+      "data_limite": "2026-11-01",
       "periodo": {
         "mes": "2026-10",
         "inicio": "2026-10-01",
@@ -2228,6 +2246,142 @@
         "O gerente vende, mas não tem meta individual; o atingimento da loja inclui as vendas dele.",
         "Vendedores sem nenhuma linha de venda no período não aparecem no ranking."
       ]
+    },
+    "bianca": {
+      "perfil": {
+        "identificador": "bianca",
+        "usuario_id": "U0076",
+        "nome": "Bianca Rocha",
+        "papel": "vendedor",
+        "escopo": "C0031",
+        "escopo_tipo": "vendedor",
+        "vendedor_id": "C0031"
+      },
+      "escopo": {
+        "tipo": "vendedor",
+        "valor": "C0031",
+        "quantidade_lojas": 1
+      },
+      "data_referencia": "2026-11-02",
+      "data_limite": "2026-11-01",
+      "periodo": {
+        "mes": "2026-10",
+        "inicio": "2026-10-01",
+        "fim": "2026-10-31",
+        "dias_com_dados": 27,
+        "dias_no_mes": 31,
+        "parcial": false
+      },
+      "indicadores": [
+        {
+          "chave": "valor_vendido",
+          "rotulo": "Valor vendido",
+          "valor": 45856.89,
+          "unidade": "BRL",
+          "formula": "soma de valor_vendido"
+        },
+        {
+          "chave": "vendas",
+          "rotulo": "Vendas",
+          "valor": 201,
+          "unidade": "unidade",
+          "formula": "soma de vendas"
+        },
+        {
+          "chave": "pecas",
+          "rotulo": "Peças",
+          "valor": 254,
+          "unidade": "unidade",
+          "formula": "soma de pecas"
+        },
+        {
+          "chave": "atendimentos",
+          "rotulo": "Atendimentos",
+          "valor": 394,
+          "unidade": "unidade",
+          "formula": "soma de atendimentos"
+        },
+        {
+          "chave": "ticket_medio",
+          "rotulo": "Ticket médio",
+          "valor": 228.1437,
+          "unidade": "BRL",
+          "formula": "valor_vendido ÷ vendas"
+        },
+        {
+          "chave": "pa",
+          "rotulo": "P.A.",
+          "valor": 1.2637,
+          "unidade": "razao",
+          "formula": "pecas ÷ vendas"
+        },
+        {
+          "chave": "pecas_por_atendimento",
+          "rotulo": "Peças por atendimento",
+          "valor": 0.6447,
+          "unidade": "razao",
+          "formula": "pecas ÷ atendimentos"
+        },
+        {
+          "chave": "preco_medio",
+          "rotulo": "Preço médio",
+          "valor": 180.5389,
+          "unidade": "BRL",
+          "formula": "valor_vendido ÷ pecas"
+        },
+        {
+          "chave": "conversao",
+          "rotulo": "Taxa de conversão",
+          "valor": 0.5102,
+          "unidade": "fracao",
+          "formula": "vendas ÷ atendimentos"
+        }
+      ],
+      "meta": {
+        "valor": 40782.86,
+        "atingimento": 1.1244,
+        "observacao": "Mês fechado."
+      },
+      "comissao_propria": 1675.71,
+      "comparacoes": [
+        {
+          "nome": "semana",
+          "periodo_atual": "2026-10-26 a 2026-11-01",
+          "periodo_anterior": "2026-10-19 a 2026-10-25",
+          "valor_atual": 9580.51,
+          "valor_anterior": 9346.2,
+          "variacao": 0.0251,
+          "observacao": "Sete dias."
+        },
+        {
+          "nome": "domingo",
+          "periodo_atual": "2026-11-01",
+          "periodo_anterior": "2026-10-25",
+          "valor_atual": 551.54,
+          "valor_anterior": 1819.43,
+          "variacao": -0.6969,
+          "observacao": "Domingo: loja de shopping; leitura apenas indicativa."
+        },
+        {
+          "nome": "ano_anterior",
+          "periodo_atual": "2026-10",
+          "periodo_anterior": "mesma janela de 364 dias antes",
+          "valor_atual": null,
+          "valor_anterior": null,
+          "variacao": null,
+          "observacao": "A base do ano anterior é por loja: não há comparação por vendedor."
+        }
+      ],
+      "ranking": [],
+      "destaques": [],
+      "alertas": [],
+      "meta_info": [
+        "A base não tem margem, lucro, estoque, tráfego, devoluções ou custo de pessoal.",
+        "A visão é individual: cobre apenas as suas vendas na loja L004. O desempenho e a meta dos colegas não são exibidos.",
+        "Não há ranking nesta visão: comparar vendedores exporia o resultado deles.",
+        "A comissão exibida é a sua: 3% do valor vendido, mais o prêmio quando a meta do mês é batida.",
+        "A comparação ano a ano é por loja; não existe versão por vendedor na base."
+      ]
     }
   },
   "insights": {
@@ -2315,6 +2469,30 @@
         "14.793,85",
         "65,8",
         "11.381,86"
+      ],
+      "aviso": null
+    },
+    "bianca": {
+      "perfil": "bianca",
+      "origem": "fallback",
+      "resumo": "Em 2026-10, as lojas do escopo vendeu R$ 45.856,89, 112,4% da meta. Na semana de 2026-10-26 a 2026-11-01, o valor subiu 2,5% contra a semana anterior.",
+      "destaques_positivos": [
+        "Atingimento de 112,4% da meta.",
+        "A semana subiu +2,5% contra a anterior.",
+        "Comissão estimada do seu perfil: R$ 1.675,71."
+      ],
+      "pontos_de_atencao": [
+        "Nenhum ponto de atenção abaixo do limite de 90% da meta."
+      ],
+      "recomendacoes": [
+        "Manter o acompanhamento semanal e reconhecer o resultado com o time."
+      ],
+      "numeros_citados": [
+        "45.856,89",
+        "112,4",
+        "2,5",
+        "1.675,71",
+        "90"
       ],
       "aviso": null
     }

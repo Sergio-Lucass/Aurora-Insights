@@ -3,7 +3,9 @@
 O ranking muda de **natureza** conforme o escopo:
 
 - rede, regional e lista de lojas → ranking **de lojas**;
-- loja única (o gerente) → ranking **de vendedores** daquela loja.
+- loja única (o gerente) → ranking **de vendedores** daquela loja;
+- vendedor (visão própria) → **nenhum** ranking: comparar com colegas exporia o
+  desempenho deles, e o briefing diz que ele não pode ver isso.
 
 Antes, isso era um ``if`` no meio de ``montar_painel`` com dois blocos de
 montagem de dicionário quase idênticos. Aqui cada natureza vira uma classe com
@@ -143,6 +145,30 @@ class RankingDeVendedores(ConstrutorDeRanking):
         ]
 
 
+class SemRanking(ConstrutorDeRanking):
+    """Visão do próprio vendedor: devolve lista vazia, de propósito.
+
+    Lista vazia aqui não significa "sem dados": significa "esta visão não compara
+    pessoas". O briefing é explícito — o vendedor não pode ver a comissão nem o
+    desempenho do colega. Um ranking com um único item (a própria pessoa) também
+    seria errado: viraria "melhor desempenho" de si mesma nos destaques.
+
+    Por isso a classe é explícita no catálogo em vez de um ``if`` no chamador: a
+    ausência de ranking é decisão de produto, não efeito colateral.
+    """
+
+    tipo_item = "vendedor"
+
+    def construir(
+        self,
+        dados: DadosAurora,
+        perfil: Perfil,
+        mes: str,
+        data_limite: date,
+    ) -> list[dict[str, object]]:
+        return []
+
+
 # Tipo de escopo -> construtor. As chaves são exatamente os valores que
 # `Perfil.tipo_escopo` assume hoje.
 CONSTRUTORES: Final[dict[str, ConstrutorDeRanking]] = {
@@ -150,6 +176,7 @@ CONSTRUTORES: Final[dict[str, ConstrutorDeRanking]] = {
     "regional": RankingDeLojas(),
     "lojas": RankingDeLojas(),
     "loja": RankingDeVendedores(),
+    "vendedor": SemRanking(),
 }
 
 

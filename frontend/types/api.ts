@@ -46,6 +46,8 @@ export interface PerfilResposta {
   nome: string;
   papel: string;
   escopo: string;
+  /** Tipo do escopo: o valor cru de `escopo` é `C0031` na visão do vendedor. */
+  escopo_tipo: TipoEscopo;
   vendedor_id: string | null;
 }
 
@@ -128,6 +130,8 @@ export interface DashboardResposta {
   perfil: PerfilResposta;
   escopo: EscopoResposta;
   data_referencia: string;
+  /** Último dia com venda na base ("hoje" é a data de referência). */
+  data_limite: string;
   periodo: PeriodoResposta;
   indicadores: IndicadorResposta[];
   meta: MetaResposta;

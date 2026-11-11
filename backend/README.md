@@ -26,13 +26,18 @@ uvicorn app.main:app --reload --port 8000
 | Método | Rota | O que faz |
 | --- | --- | --- |
 | GET | `/api/health` | status, hash da base e resumo da validação |
-| GET | `/api/profiles` | os três perfis da demo, com escopo resolvido |
+| GET | `/api/profiles` | os quatro perfis da demo, com escopo resolvido |
 | GET | `/api/dashboard/{perfil}?mes=AAAA-MM` | painel do perfil (mês padrão: último completo) |
 | POST | `/api/insights` | `{perfil, pergunta?, mes?}` → texto da IA ou fallback |
 
 O escopo **nunca** vem do cliente: a URL carrega o identificador do perfil e o
 servidor resolve o recorte em `usuarios.csv`. `POST /api/insights` recusa campos
 extras (422), inclusive `escopo`.
+
+O perfil `bianca` é a visão do próprio vendedor: o recorte é a pessoa
+(`vendedor_id`), e não a loja. Nessa visão não há ranking de colegas, a comparação
+ano a ano não existe (a base anterior é por loja) e o alerta é sobre a própria
+meta.
 
 ## Mapa dos módulos
 

@@ -42,3 +42,25 @@ def formatar_inteiro(valor: float | None) -> str:
     if valor is None:
         return "sem valor"
     return f"{int(valor):,}".replace(",", ".")
+
+
+def formatar_por_unidade(valor: float | None, unidade: str | None) -> str | None:
+    """Formata um indicador conforme a unidade que o backend declarou.
+
+    Existe porque duas camadas precisam da mesma regra: o contexto enviado à IA
+    (que copia o texto pronto) e o fallback (que escreve a resposta sem IA).
+    Repetir a regra nos dois lugares faria o mesmo número sair com formatos
+    diferentes conforme quem respondeu.
+
+    `unidade` desconhecida cai em percentual de propósito: `fracao` é o caso
+    restante do contrato e é o único que só faz sentido como percentual.
+    """
+    if valor is None:
+        return None
+    if unidade == "BRL":
+        return formatar_moeda(valor)
+    if unidade == "unidade":
+        return formatar_inteiro(valor)
+    if unidade == "razao":
+        return formatar_razao(valor)
+    return formatar_percentual(valor)

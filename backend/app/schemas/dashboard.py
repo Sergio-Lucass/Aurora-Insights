@@ -26,11 +26,15 @@ class PerfilResposta(BaseModel):
     nome: str
     papel: str
     escopo: str
+    # Tipo do escopo (`rede`, `regional`, `lojas`, `loja`, `vendedor`). Existe
+    # porque o valor cru de `escopo` não é legível (`C0031`) e a interface precisa
+    # rotular de quem são os números.
+    escopo_tipo: str
     vendedor_id: str | None = None
 
 
 class EscopoResposta(BaseModel):
-    """Resumo do recorte: rede, regional, lista de lojas ou loja."""
+    """Resumo do recorte: rede, regional, lista de lojas, loja ou vendedor."""
 
     tipo: str
     valor: str
@@ -123,6 +127,7 @@ class DashboardResposta(BaseModel):
     perfil: PerfilResposta
     escopo: EscopoResposta
     data_referencia: str
+    data_limite: str
     periodo: PeriodoResposta
     indicadores: list[IndicadorResposta]
     meta: MetaResposta

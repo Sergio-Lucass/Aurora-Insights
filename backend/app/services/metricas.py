@@ -97,9 +97,14 @@ def totais(
     data_limite: date,
     *,
     lojas: Sequence[str] | None = None,
+    vendedor: str | None = None,
 ) -> Indicadores:
-    """Totais e indicadores do mês, opcionalmente restritos a um conjunto de lojas."""
-    recorte = _recorte(dados, mes, data_limite, lojas)
+    """Totais e indicadores do mês, restritos a lojas ou a uma pessoa.
+
+    `vendedor` existe para a visão do próprio vendedor: ali o recorte é a pessoa,
+    porque somar a loja entregaria o resultado dos colegas.
+    """
+    recorte = _recorte(dados, mes, data_limite, lojas, vendedor)
     return calcular_indicadores(
         recorte["valor_vendido"].sum(),
         recorte["vendas"].sum(),
@@ -114,6 +119,7 @@ def resumo_do_periodo(
     data_limite: date,
     *,
     lojas: Sequence[str] | None = None,
+    vendedor: str | None = None,
 ) -> dict[str, object]:
     """Metadados do recorte: período, dias com dados e se o mês está parcial.
 
@@ -122,7 +128,7 @@ def resumo_do_periodo(
     frontend de ler um mês aberto como se estivesse fechado.
     """
     inicio, fim, parcial = _limites_do_mes(mes, data_limite)
-    recorte = _recorte(dados, mes, data_limite, lojas)
+    recorte = _recorte(dados, mes, data_limite, lojas, vendedor)
     return {
         "mes": mes,
         "inicio": inicio.date().isoformat(),
@@ -134,13 +140,29 @@ def resumo_do_periodo(
 
 
 def meta_do_escopo(
-    dados: DadosAurora, mes: str, *, lojas: Sequence[str] | None = None
-) -> float:
-    """Soma das metas das lojas do escopo no mês.
+    dados: DadosAurora,
+    mes: str,
+    *,
+    lojas: Sequence[str] | None = None,
+    vendedor: str | None = None,
+) -> float | None:
+    """Meta do recorte no mês: a soma das lojas ou a meta individual da pessoa.
 
     A soma é feita por loja, nunca por linha de venda: repetir a meta em cada
     dia-vendedor multiplicaria o valor pelo número de registros da loja.
+
+    Para o vendedor a meta vem de `metas_vendedor.csv` — é a meta dele, não a da
+    loja. Sem linha no mês, devolve `None`: meta ausente não é meta zero.
     """
+    if vendedor is not None:
+        metas_pessoa = dados.metas_vendedor[
+            (dados.metas_vendedor["mes"] == mes)
+            & (dados.metas_vendedor["vendedor_id"] == vendedor)
+        ]
+        if metas_pessoa.empty:
+            return None
+        return _arredondar(float(metas_pessoa["meta_valor"].iloc[0]))
+
     metas = dados.metas_loja[dados.metas_loja["mes"] == mes]
     if lojas is not None:
         metas = metas[metas["loja_id"].isin(list(lojas))]
@@ -295,16 +317,20 @@ def por_vendedor(
 def serie_diaria(
     dados: DadosAurora,
     *,
-    lojas: Sequence[str],
+    lojas: Sequence[str] | None = None,
+    vendedor: str | None = None,
     inicio: date,
     fim: date,
 ) -> list[dict[str, object]]:
-    """Série por dia (apenas dias com registro) para as lojas pedidas."""
+    """Série por dia (apenas dias com registro) para as lojas ou a pessoa pedida."""
     recorte = dados.vendas_diarias_vendedor
     recorte = recorte[
         (recorte["data"] >= pd.Timestamp(inicio)) & (recorte["data"] <= pd.Timestamp(fim))
     ]
-    recorte = recorte[recorte["loja_id"].isin(list(lojas))]
+    if lojas is not None:
+        recorte = recorte[recorte["loja_id"].isin(list(lojas))]
+    if vendedor is not None:
+        recorte = recorte[recorte["vendedor_id"] == vendedor]
 
     agrupado = recorte.groupby("data", as_index=False).agg(
         valor_vendido=("valor_vendido", "sum"),
@@ -432,12 +458,15 @@ def _recorte(
     mes: str,
     data_limite: date,
     lojas: Sequence[str] | None = None,
+    vendedor: str | None = None,
 ) -> pd.DataFrame:
     inicio, fim, _ = _limites_do_mes(mes, data_limite)
     vendas = dados.vendas_diarias_vendedor
     recorte = vendas[(vendas["data"] >= inicio) & (vendas["data"] <= fim)]
     if lojas is not None:
         recorte = recorte[recorte["loja_id"].isin(list(lojas))]
+    if vendedor is not None:
+        recorte = recorte[recorte["vendedor_id"] == vendedor]
     return recorte
 
 

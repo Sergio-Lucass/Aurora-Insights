@@ -60,9 +60,25 @@ def test_loja_unica(dados: DadosAurora) -> None:
     assert lojas == ("L004",)
 
 
-def test_escopo_de_vendedor_falha_fechado(dados: DadosAurora) -> None:
-    with pytest.raises(EscopoInvalido, match="vendedor ainda não exposto"):
-        escopos.resolver_escopo(dados, "C0003")
+def test_escopo_de_vendedor_resolve_a_loja_da_pessoa(dados: DadosAurora) -> None:
+    lojas, tipo = escopos.resolver_escopo(dados, "C0031")
+
+    assert tipo == "vendedor"
+    assert lojas == ("L004",)
+
+
+def test_vendedor_fora_do_cadastro_falha_fechado(dados: DadosAurora) -> None:
+    with pytest.raises(EscopoInvalido, match="não encontrado"):
+        escopos.resolver_escopo(dados, "C9999")
+
+
+def test_vendedor_desligado_falha_fechado(dados: DadosAurora) -> None:
+    """Quem saiu da rede continua no cadastro, mas não deve receber número."""
+    desligados = dados.vendedores[dados.vendedores["data_desligamento"].notna()]
+    assert not desligados.empty, "a base do desafio tem vendedores desligados"
+
+    with pytest.raises(EscopoInvalido, match="desligado"):
+        escopos.resolver_escopo(dados, str(desligados.iloc[0]["vendedor_id"]))
 
 
 def test_escopo_desconhecido_falha_fechado(dados: DadosAurora) -> None:

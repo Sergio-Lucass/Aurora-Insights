@@ -171,9 +171,9 @@ class ProvedorDeterministico(ProvedorDeInsights):
     def gerar(
         self, contexto_ia: dict[str, Any], pergunta: str | None
     ) -> ResultadoInsights:
-        # O contexto não é usado: o template lê o painel completo, que é a fonte
-        # dos números. O parâmetro existe para cumprir o contrato.
-        resumo = fallback.gerar_resumo(self._painel)
+        # O contexto curado não é usado: o template lê o painel completo, que é a
+        # fonte dos números. A pergunta, sim: ela escolhe o recorte da resposta.
+        resumo = fallback.responder(self._painel, pergunta)
         texto = _texto_para_validar(resumo)
 
         return ResultadoInsights(

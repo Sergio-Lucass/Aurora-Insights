@@ -30,6 +30,7 @@ def test_tres_perfis_da_demo(dados: DadosAurora) -> None:
         "marcos",
         "patricia",
         "diego",
+        "bianca",
     ]
 
 
@@ -63,5 +64,22 @@ def test_diego_ve_somente_a_l004(dados: DadosAurora) -> None:
 
 
 def test_perfil_fora_do_mapa_e_recusado(dados: DadosAurora) -> None:
+    # `carla` existe em usuarios.csv (é franqueada), mas não está no mapa da demo:
+    # quem não está no mapa é recusado antes de qualquer cálculo.
     with pytest.raises(PerfilDesconhecido, match="perfil desconhecido"):
-        resolver_perfil(dados, "bianca")
+        resolver_perfil(dados, "carla")
+
+
+def test_bianca_ve_somente_os_proprios_numeros(dados: DadosAurora) -> None:
+    perfil = resolver_perfil(dados, "bianca")
+
+    assert perfil.tipo_escopo == "vendedor"
+    assert perfil.escopo == "C0031"
+    assert perfil.lojas == ("L004",)
+    assert perfil.vendedor_id == "C0031"
+    assert perfil.visao_propria is True
+
+
+def test_os_outros_perfis_nao_sao_visao_propria(dados: DadosAurora) -> None:
+    for identificador in ("marcos", "patricia", "diego"):
+        assert resolver_perfil(dados, identificador).visao_propria is False
