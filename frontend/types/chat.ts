@@ -17,10 +17,14 @@ export type Autor = "pessoa" | "aurora";
  * `resumo` carrega o painel inteiro, e não texto pré-formatado, porque o balão
  * mostra indicador, meta e alerta com o mesmo valor que o backend calculou — se
  * a mensagem trouxesse só frases, a tela perderia a rastreabilidade do número.
+ *
+ * `resposta` é a réplica a uma pergunta: só o texto do serviço de insights, sem
+ * o painel, para o gráfico não se repetir a cada pergunta.
  */
 export type Conteudo =
   | { tipo: "texto"; texto: string }
-  | { tipo: "resumo"; painel: DashboardResposta; insights: InsightsResposta };
+  | { tipo: "resumo"; painel: DashboardResposta; insights: InsightsResposta }
+  | { tipo: "resposta"; insights: InsightsResposta };
 
 export interface Mensagem {
   id: string;
@@ -35,5 +39,7 @@ export interface EstadoDaBase {
   modo: "exemplo" | "api";
   hashBase: string | null;
   dataReferencia: string;
+  /** Último dia com venda na base; a referência é o dia seguinte. */
+  dataLimite: string;
   validacao: { erros: number; avisos: number; observacoes: number } | null;
 }

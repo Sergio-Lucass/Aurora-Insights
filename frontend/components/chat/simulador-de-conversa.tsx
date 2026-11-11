@@ -14,12 +14,10 @@ import {
 import type { PerfilResposta } from "@/types/api";
 import type { Autor, Conteudo, EstadoDaBase, Mensagem } from "@/types/chat";
 
-import { BotaoDeSegunda } from "./botao-de-segunda";
 import { CabecalhoDoChat } from "./cabecalho-do-chat";
 import { CampoDeMensagem } from "./campo-de-mensagem";
 import { ChipsDePergunta } from "./chips-de-pergunta";
 import { ListaDeMensagens } from "./lista-de-mensagens";
-import { RodapeDoChat } from "./rodape-do-chat";
 
 /**
  * Simulador de conversa do Aurora Insights.
@@ -31,8 +29,13 @@ import { RodapeDoChat } from "./rodape-do-chat";
  *
  * Layout: moldura de celular centralizada, pequena em qualquer tela, como o
  * briefing exige ("WhatsApp não é painel: tela pequena"). A lista de perfis é
- * uma gaveta aberta pelo botão do cabeçalho, não uma coluna fixa. O modo
- * Apresentação esconde a barra técnica do rodapé.
+ * uma gaveta aberta pelo botão do cabeçalho, não uma coluna fixa.
+ *
+ * A primeira mensagem é o resumo do período com o painel gráfico — anel de meta,
+ * indicadores, comparações e destaques. As respostas às perguntas, feitas pelos
+ * chips de sugestão ou pelo campo, são texto, como o card "Resumo da Aurora" do
+ * painel: repetir o gráfico a cada pergunta faria o mesmo desenho aparecer
+ * várias vezes.
  *
  * Regras que valem aqui:
  *
@@ -63,8 +66,6 @@ export function SimuladorDeConversa() {
   );
   const [ultimaAcao, setUltimaAcao] = useState<Acao | null>(null);
 
-  /** Modo Apresentação esconde a barra técnica do rodapé. */
-  const [modoApresentacao, setModoApresentacao] = useState(false);
   /** Gaveta da lista de perfis — a única navegação, já que a página é pequena. */
   const [menuAberto, setMenuAberto] = useState(false);
 
@@ -133,7 +134,13 @@ export function SimuladorDeConversa() {
           perfil,
           acao.tipo === "pergunta" ? acao.pergunta : null,
         );
-        registrarMensagem(perfil, "aurora", { tipo: "resumo", ...resultado });
+        registrarMensagem(
+          perfil,
+          "aurora",
+          acao.tipo === "pergunta"
+            ? { tipo: "resposta", insights: resultado.insights }
+            : { tipo: "resumo", ...resultado },
+        );
       } catch (erro) {
         // A mensagem já traz o id da requisição quando a API respondeu.
         setErroDoEnvio({ perfil, mensagem: mensagemDeErro(erro) });
@@ -229,8 +236,6 @@ export function SimuladorDeConversa() {
     perfis,
     ativo: perfilAtivo,
     aoSelecionar: selecionarPerfil,
-    modoApresentacao,
-    aoAlternarModo: () => setModoApresentacao((atual) => !atual),
     base,
     hrefDoModo: "/",
     rotuloDoModo: "Modo painel",
@@ -287,20 +292,15 @@ export function SimuladorDeConversa() {
               />
 
               <div className="space-y-2 border-t bg-card p-3">
-                <BotaoDeSegunda
-                  aoClicar={() => {
-                    if (perfilAtivo) void executar(perfilAtivo, { tipo: "resumo" });
-                  }}
-                  desabilitado={!pronto || !perfilAtivo || enviandoAqui}
-                />
-
                 <ChipsDePergunta
                   aoPerguntar={(pergunta) => {
                     if (perfilAtivo) {
                       void executar(perfilAtivo, { tipo: "pergunta", pergunta });
                     }
                   }}
-                  desabilitado={!pronto || !perfilAtivo || enviandoAqui}
+                  desabilitado={
+                    !pronto || !perfilAtivo || enviandoAqui || !ultimoResumo
+                  }
                   mostrarComissao={mostrarComissao}
                 />
 
@@ -315,8 +315,6 @@ export function SimuladorDeConversa() {
               </div>
             </>
           )}
-
-          {!modoApresentacao && <RodapeDoChat base={base} />}
         </section>
       </div>
     </div>

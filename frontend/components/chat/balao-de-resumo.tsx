@@ -17,19 +17,16 @@ import type { DashboardResposta, InsightsResposta } from "@/types/api";
 /**
  * Conteúdo do "resumo de segunda-feira" dentro do balão.
  *
- * O que aparece aqui é exatamente o que o backend mandou:
+ * É a única mensagem com o painel gráfico: anel de meta, indicadores,
+ * comparações e cartões de destaque. Ela abre a conversa e responde "como está o
+ * recorte". As perguntas seguintes recebem texto (`BalaoDeResposta`), como o
+ * card "Resumo da Aurora" do painel — repetir o gráfico a cada pergunta faria o
+ * mesmo desenho aparecer várias vezes na mesma tela.
  *
- * - o texto (`resumo`, `destaques`, `atenção`, `recomendações`) vem do serviço
- *   de insights — IA quando disponível, template determinístico quando não;
- * - meta, período, indicadores, comparações e destaques vêm do painel
- *   calculado, com a mesma unidade e o mesmo valor do payload.
- *
- * A tela não soma, não divide e não projeta nada. Isso é o que sustenta a frase
- * do briefing de que "a IA explica, o backend calcula".
- *
- * O `valor_vendido` aparece uma vez só, como "Realizado" ao lado do anel: repetir
- * o mesmo número no grid de indicadores faria o cartão parecer maior sem dizer
- * nada novo.
+ * O texto (`resumo`, destaques, recomendações) vem do serviço de insights — IA
+ * quando disponível, template determinístico quando não. A tela não soma, não
+ * divide e não projeta nada: mostra o `valor_vendido` uma vez só, como
+ * "Realizado" ao lado do anel.
  */
 
 /** Quantos itens de cada lista mostrar: o resto é sinalizado, não escondido. */

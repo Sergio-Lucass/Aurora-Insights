@@ -1,10 +1,8 @@
 "use client";
 
 import {
-  Code2,
   LayoutDashboard,
   MessageSquare,
-  MonitorPlay,
   Search,
   Sparkles,
   X,
@@ -24,10 +22,8 @@ import type { EstadoDaBase } from "@/types/chat";
  * quem pode ver o quê. Ele apenas apresenta o que o servidor autorizou, filtra
  * por texto e devolve a escolha.
  *
- * No painel web é a coluna fixa do desktop e a gaveta do celular. O alternador
- * "Dev / Apresentação" mora aqui porque é o cabeçalho do app: no modo
- * apresentação a barra técnica do rodapé some, e a tela fica limpa para a demo
- * de cinco minutos.
+ * No painel web é a coluna fixa do desktop e a gaveta do celular; na conversa é
+ * a gaveta sobre a moldura pequena.
  *
  * O rodapé leva à outra superfície (painel ou conversa), sem duplicar a
  * navegação nos dois lugares.
@@ -36,8 +32,6 @@ export function BarraLateral({
   perfis,
   ativo,
   aoSelecionar,
-  modoApresentacao,
-  aoAlternarModo,
   base,
   aoFechar,
   hrefDoModo = "/conversa",
@@ -46,8 +40,6 @@ export function BarraLateral({
   perfis: PerfilResposta[];
   ativo: string | null;
   aoSelecionar: (identificador: string) => void;
-  modoApresentacao: boolean;
-  aoAlternarModo: () => void;
   base: EstadoDaBase | null;
   /** Presente apenas no drawer mobile: mostra o botão de fechar. */
   aoFechar?: () => void;
@@ -88,46 +80,6 @@ export function BarraLateral({
               <X className="size-4" aria-hidden="true" />
             </button>
           )}
-        </div>
-
-        <div
-          className="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-slate-200/70 p-1"
-          role="group"
-          aria-label="Modo de exibição"
-        >
-          <button
-            type="button"
-            aria-pressed={!modoApresentacao}
-            onClick={() => {
-              if (modoApresentacao) aoAlternarModo();
-            }}
-            className={cn(
-              "flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium transition-colors",
-              !modoApresentacao
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-500 hover:text-slate-700",
-            )}
-          >
-            <Code2 className="size-3.5" aria-hidden="true" />
-            Dev
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={modoApresentacao}
-            onClick={() => {
-              if (!modoApresentacao) aoAlternarModo();
-            }}
-            className={cn(
-              "flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium transition-colors",
-              modoApresentacao
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-500 hover:text-slate-700",
-            )}
-          >
-            <MonitorPlay className="size-3.5" aria-hidden="true" />
-            Apresentação
-          </button>
         </div>
       </header>
 

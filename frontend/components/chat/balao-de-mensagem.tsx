@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { formatarHorario } from "@/lib/tempo";
+import { BalaoDeResposta } from "./balao-de-resposta";
 import { BalaoDeResumo } from "./balao-de-resumo";
 import type { Mensagem } from "@/types/chat";
 
@@ -11,12 +12,13 @@ import type { Mensagem } from "@/types/chat";
  * como o prompt pede, e vem do relógio fixo da demo (`lib/tempo.ts`), não do
  * relógio da máquina.
  *
- * O balão de resumo é mais largo que uma bolha de texto: ele carrega o painel
- * inteiro, e limitá-lo à largura de uma frase espremeria os micro-cartões.
+ * O balão de resumo ocupa a largura quase inteira porque carrega o anel de meta
+ * e os micro-cartões; a resposta a uma pergunta usa a mesma largura por causa
+ * das listas de recomendações. Só a bolha de texto da pessoa é estreita.
  */
 export function BalaoDeMensagem({ mensagem }: { mensagem: Mensagem }) {
   const daPessoa = mensagem.autor === "pessoa";
-  const ehResumo = mensagem.conteudo.tipo === "resumo";
+  const ehCartao = mensagem.conteudo.tipo !== "texto";
 
   return (
     <div className={cn("flex w-full", daPessoa ? "justify-end" : "justify-start")}>
@@ -26,15 +28,15 @@ export function BalaoDeMensagem({ mensagem }: { mensagem: Mensagem }) {
           daPessoa
             ? "max-w-[85%] rounded-br-sm bg-primary text-primary-foreground"
             : "rounded-bl-sm border bg-card text-card-foreground",
-          !daPessoa && ehResumo
-            ? "w-full max-w-[94%]"
-            : "max-w-[85%]",
+          !daPessoa && ehCartao ? "w-full max-w-[94%]" : "max-w-[85%]",
         )}
       >
         {mensagem.conteudo.tipo === "texto" ? (
           <p className="whitespace-pre-wrap leading-snug">
             {mensagem.conteudo.texto}
           </p>
+        ) : mensagem.conteudo.tipo === "resposta" ? (
+          <BalaoDeResposta insights={mensagem.conteudo.insights} />
         ) : (
           <BalaoDeResumo
             painel={mensagem.conteudo.painel}

@@ -3,7 +3,6 @@
 import { RotateCcw, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { RodapeDoChat } from "@/components/chat/rodape-do-chat";
 import { CabecalhoDoPainel } from "@/components/dashboard/cabecalho-do-painel";
 import { VisaoDoPainel } from "@/components/dashboard/visao-do-painel";
 import { BarraLateral } from "@/components/layout/barra-lateral";
@@ -68,7 +67,6 @@ export function PainelDoPerfil() {
   const [enviandoResumoEm, setEnviandoResumoEm] = useState<string | null>(null);
 
   const [menuAberto, setMenuAberto] = useState(false);
-  const [modoApresentacao, setModoApresentacao] = useState(false);
 
   /** Evita chamada duplicada quando o React reexecuta o efeito (StrictMode). */
   const emAndamento = useRef(new Set<string>());
@@ -317,8 +315,6 @@ export function PainelDoPerfil() {
     perfis,
     ativo: perfilAtivo,
     aoSelecionar: selecionarPerfil,
-    modoApresentacao,
-    aoAlternarModo: () => setModoApresentacao((atual) => !atual),
     base,
   };
 
@@ -360,8 +356,6 @@ export function PainelDoPerfil() {
           <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-4 p-4 sm:p-6">
             {conteudo}
           </main>
-
-          {!modoApresentacao && <RodapeDoChat base={base} />}
         </div>
       </div>
     </div>

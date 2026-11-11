@@ -9,8 +9,9 @@ import type { EstadoDaBase } from "@/types/chat";
  * Testes de renderização da barra lateral.
  *
  * Provam o que o servidor entrega no primeiro HTML: os quatro perfis com papel
- * e recorte legíveis, o perfil ativo marcado, a data da base e o alternador de
- * modo. A busca é testada em `perfis.test.ts`, na função pura que ela usa.
+ * e recorte legíveis, o perfil ativo marcado, a data da base e a ausência do
+ * alternador Dev/Apresentação. A busca é testada em `perfis.test.ts`, na função
+ * pura que ela usa.
  */
 
 const base: EstadoDaBase = {
@@ -25,8 +26,6 @@ const props = {
   perfis: baseDaDemo.perfis,
   ativo: "marcos",
   aoSelecionar: () => {},
-  modoApresentacao: false,
-  aoAlternarModo: () => {},
   base,
 };
 
@@ -74,16 +73,11 @@ describe("barra lateral", () => {
     expect(outro).toContain('aria-current="true"');
   });
 
-  it("mostra o alternador no modo atual", () => {
-    const dev = renderToStaticMarkup(<BarraLateral {...props} />);
-    expect(dev).toContain('aria-pressed="true"');
-    expect(dev).toContain("Dev");
-    expect(dev).toContain("Apresentação");
+  it("não oferece alternador entre Dev e Apresentação", () => {
+    const html = renderToStaticMarkup(<BarraLateral {...props} />);
 
-    const apresentacao = renderToStaticMarkup(
-      <BarraLateral {...props} modoApresentacao />,
-    );
-    expect(apresentacao).toContain('aria-pressed="true"');
+    expect(html).not.toContain("Apresentação");
+    expect(html).not.toContain("Modo de exibição");
   });
 
   it("só mostra o botão de fechar quando está no drawer", () => {
