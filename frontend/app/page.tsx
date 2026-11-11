@@ -1,16 +1,16 @@
-import { SimuladorDeConversa } from "@/components/chat/simulador-de-conversa";
+import { PainelDoPerfil } from "@/components/dashboard/painel-do-perfil";
 
 /**
- * Página inicial (T7): o simulador de WhatsApp do Aurora Insights.
+ * Página inicial: o painel web dos gestores.
  *
- * O componente da conversa é cliente (tem estado de mensagens), mas a página
- * continua sendo um Server Component: nada de segredo passa por aqui, e a
- * moldura de celular sai no primeiro HTML, sem esperar JavaScript.
+ * O painel é um Client Component porque troca de perfil e carrega dados sob
+ * demanda; a página continua sendo Server Component e não carrega segredo. A
+ * conversa do briefing foi preservada em `/conversa`.
  */
 export default function Home() {
   return (
-    <main className="h-dvh">
-      <SimuladorDeConversa />
+    <main className="min-h-dvh">
+      <PainelDoPerfil />
     </main>
   );
 }

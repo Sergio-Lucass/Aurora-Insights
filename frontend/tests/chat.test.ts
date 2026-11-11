@@ -103,6 +103,25 @@ describe("fonte de dados: modo de exemplo", () => {
     expect(painel.data_limite).toBe("2026-11-01");
   });
 
+  it("separa painel e resumo no modo de exemplo", async () => {
+    vi.stubEnv("NEXT_PUBLIC_USAR_MOCKS", "true");
+    const { obterPainelDoPerfil, obterResumoDoPerfil } = await import(
+      "@/services/chat"
+    );
+    vi.useFakeTimers();
+
+    const painelPromessa = obterPainelDoPerfil("patricia");
+    const resumoPromessa = obterResumoDoPerfil("patricia");
+    await vi.advanceTimersByTimeAsync(500);
+
+    const painel = await painelPromessa;
+    const resumo = await resumoPromessa;
+
+    expect(painel.escopo.tipo).toBe("regional");
+    expect(painel.ranking).toHaveLength(20);
+    expect(resumo.perfil).toBe("patricia");
+  });
+
   it("avisa que a resposta de pergunta livre é de exemplo", async () => {
     vi.stubEnv("NEXT_PUBLIC_USAR_MOCKS", "true");
     const { gerarResumoDoPerfil } = await import("@/services/chat");
@@ -155,6 +174,51 @@ describe("fonte de dados: modo api", () => {
     expect(urls.some((url) => url.includes("/api/insights"))).toBe(true);
     expect(painel.escopo.valor).toBe("L004");
     expect(insights.perfil).toBe("diego");
+  });
+
+  it("passa mês e pergunta para as rotas separadas", async () => {
+    vi.stubEnv("NEXT_PUBLIC_USAR_MOCKS", "false");
+    const { baseDaDemo } = await import("@/lib/mocks");
+    const urls: string[] = [];
+    const corpos: (string | undefined)[] = [];
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        urls.push(String(url));
+        corpos.push(init?.body as string | undefined);
+        if (String(url).includes("/api/dashboard/diego")) {
+          return resposta(baseDaDemo.paineis.diego);
+        }
+        if (String(url).includes("/api/insights")) {
+          return resposta(baseDaDemo.insights.diego);
+        }
+        return resposta({ detail: "não encontrado" }, 404);
+      }),
+    );
+
+    const { obterPainelDoPerfil, obterResumoDoPerfil } = await import(
+      "@/services/chat"
+    );
+    const painel = await obterPainelDoPerfil("diego", "2026-11");
+    const resumo = await obterResumoDoPerfil(
+      "diego",
+      "minha comissão",
+      "2026-11",
+    );
+
+    expect(painel.escopo.valor).toBe("L004");
+    expect(resumo.perfil).toBe("diego");
+    expect(
+      urls.some((url) =>
+        url.includes("/api/dashboard/diego?mes=2026-11"),
+      ),
+    ).toBe(true);
+
+    const corpo =
+      corpos.find((item) => item?.includes('"perfil":"diego"')) ?? "";
+    expect(corpo).toContain('"pergunta":"minha comissão"');
+    expect(corpo).toContain('"mes":"2026-11"');
   });
 
   it("lê o estado da base do /api/health", async () => {
