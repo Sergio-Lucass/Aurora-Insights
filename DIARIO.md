@@ -25,4 +25,46 @@ e o que aprendeu. Errar faz parte; o que conta é o que você fez com o erro.
 
 ## 2026-11-10
 
-- Estou fazendo anotações, amanhã farei o diario do dia 10/11/2026.
+- **Tentei:** Desenvolvi e revisei várias partes do projeto Aurora Insights, avançando do backend até a integração com o frontend. Na revisão da T2 e implementação da T3, padronizei os identificadores do backend em português e concentrei as fórmulas de cálculo em services/metricas.py, criando indicadores e recortes por loja, regional e vendedor. Em seguida, implementei a T4, com os perfis de acesso, os painéis e os endpoints de dashboard, e a T5, com a integração da DeepSeek e um fallback determinístico.
+
+Antes de iniciar a T6, realizei a refatoração do backend utilizando POO, abstrações, polimorfismo e tratamento centralizado de erros (fechando a etapa em 104 testes). Depois, desenvolvi a T6, criando a estrutura inicial do frontend em Next.js, Tailwind e shadcn/ui. Na T7, criei o simulador de WhatsApp com conversas separadas para cada perfil, histórico de mensagens, resumo de segunda-feira e estados de carregamento e erro. Na T8, conectei a interface à API real, adicionei os cartões de métricas, o medidor de atingimento e os testes do frontend. Por fim, implementei a visão individual da vendedora Bianca (expandindo a suíte do backend para 141 testes) e melhorei o fallback para que ele respondesse às perguntas de acordo com a intenção identificada.
+
+- **Decidi, e por quê:** Decidi manter as fórmulas de negócio concentradas em um único módulo, evitando cálculos duplicados e garantindo que os indicadores fossem consistentes entre os diferentes perfis. Também mantive os identificadores do projeto em português, mas preservei nomes próprios das bibliotecas, parâmetros de APIs, rotas e variáveis de ambiente para não comprometer a compatibilidade.
+
+Na T4, defini a composição do resumo de segunda-feira: apresentar outubro fechado, comparar a semana de 26/10 a 01/11 com a anterior (19/10 a 25/10) e deixar o domingo como nota de observação. Adotei o uso de `meta_info` para explicitar o que não está disponível ou não é exibido, mantendo novembro sempre como parcial, sem destaque e sem comparação YoY, evitando distorções analíticas. Também defini que o escopo de cada pessoa é resolvido no backend, por um mapa fechado de perfis e pelos dados de `usuarios.csv`, e que a comissão exibida é sempre a do próprio perfil — o frontend não decide acesso nem vê comissão de terceiros.
+
+Na integração com a DeepSeek (T5), escolhi validar números e referências antes de aceitar qualquer resposta. Em caso de falha ou alucinação fora do contexto, o sistema aciona fallback determinístico. Movi a chave para `backend/.env`, limpando o arquivo rastreado.
+
+Na refatoração do backend (POO, antes da T6), apliquei abstrações onde havia variação real de comportamento (resolução de escopos, rankings e insights), preservando loader e validação como funções e estruturas declarativas. Separei middlewares de rastreio dos exception handlers padronizados.
+
+Na T6, decidi copiar os componentes do shadcn/ui manualmente, sem rodar CLI (evitando chamadas de rede e sobreposição indevida de arquivos), omiti `next/font/google` para permitir execução da demo totalmente offline e espelhei o contrato da API manualmente no frontend. O Recharts foi adiado para etapas com dados reais, e adotei timeout de 20s para acomodar o tempo do backend/fallback.
+
+Na T7, adotei uma fixture real capturada da API (hash `764cecbb43850f1e`) em vez de inventar dados sintéticos. Fixei o relógio em 09:00 com base em `data_referencia` e estabeleci fonte única de dados em `services/chat.ts`. Corrigi as divergências apontadas em documentos e alterei o contrato de `/api/health`, mudando o campo `situacao` de `"degraded"` para `"degradada"` em `routes/health.py` e `types/api.ts`.
+
+Na T8, estabeleci a API como fonte padrão, configurando carregamento paralelo entre dashboard e insights. Restringi o Recharts a locais com dados reais — dispensando gráficos de linha onde não havia série histórica suficiente para não inventar tendências. Os dados de demonstração foram isolados do bundle inicial.
+
+Na visão da vendedora, suprimi o YoY (dado agregado por loja) e não exibi rankings de colegas para preservar a privacidade, focando no atingimento e alerta da própria meta, com `escopo_tipo` e `data_limite` definidos no contrato.
+
+- **Deu errado:** A renomeação automática de identificadores na revisão da T2 quebrou 9 pontos (imports, atributos e parâmetros externos). O endpoint `/api/health` retornava 500 por incompatibilidade de chaves no payload da validação. Ambos foram corrigidos e cobertos por testes.
+
+Na T3, a meta regional estava sendo somada nas linhas de venda em vez de agregada por loja, distorcendo o atingimento; corrigi a agregação e ajustei o cálculo YoY para uma janela alinhada de 364 dias, atingindo +2,91% para lojas comparáveis.
+
+Na T5, durante chamadas reais, a IA devolveu números crus (como `0,3785` em vez de `37,9%`), o que exigiu injetar campos `*_formatado` no contexto. A IA também indicou "três lojas" ao contar os itens de uma lista recebida; para sanar isso, inseri uma barreira que recusa quantidades escritas por extenso. A chave de API exposta em `backend/.env.example` foi movida para `.env` local, com recomendação de rotação.
+
+No processo do refactor POO, cometi um desvio de fluxo: o prompt solicitava "aguarde aprovação antes de modificar os arquivos", mas os arquivos foram editados antes dessa confirmação explícita.
+
+Na T7, o balão de digitação aparecia vazio antes de selecionar um perfil porque a verificação comparava dois valores `null` como iguais no carregamento inicial; corrigi exigindo perfil ativo. Ajustei também a discrepância no contrato de saúde (`"degradada"`).
+
+Na T8, a compilação JSX dos testes falhou no Vitest/Oxc por falta de configuração do runtime automático. Além disso, a fixture estática estava inflando o bundle principal e precisou ser migrada para `import()` dinâmico.
+
+Por restrições do ambiente (ausência de navegador headless), a validação da interface limitou-se a build, checagem de tipos, renderização SSR e testes unitários/integração. Mantive o PostCSS no Next 15 sem forçar atualização para não induzir quebras com o Next 16.
+
+- **Aprendi:** Que renomeações amplas exigem segregação estrita entre identificadores de domínio e contratos de terceiros/frameworks para não quebrar integrações silenciosamente.
+
+Que comparações temporais precisam de alinhamento de dias de semana (janela de 364 dias) e que regras de agregação devem respeitar a hierarquia dos dados (loja antes de regional).
+
+Que integrações com LLMs exigem barreiras defensivas no contexto (campos já pré-formatados e recusa de contagens por extenso) para evitar alucinações matemáticas e numéricas, além de fallbacks determinísticos confiáveis e políticas rígidas para segredos em repositórios.
+
+Que POO se aplica onde há polimorfismo de negócio real, evitando encapsular pipelines utilitários em classes sem necessidade; e que desvios em instruções de fluxo (como editar antes da aprovação) comprometem o processo acordado.
+
+Que no frontend de demonstração offline, evitar bibliotecas com dependências externas (como webfonts e CLIs) e amarrar fixtures a capturas reais com hash e horários fixos garante previsibilidade sem inventar dados.
