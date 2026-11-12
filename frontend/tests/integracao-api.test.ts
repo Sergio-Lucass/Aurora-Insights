@@ -55,7 +55,7 @@ descrever("API real", () => {
   }, 30_000);
 
   it("serve o dashboard do mês fechado com o contrato completo", async () => {
-    for (const perfil of ["marcos", "patricia", "diego"]) {
+    for (const perfil of ["marcos", "patricia", "diego", "bianca"]) {
       const painel = await obter<{
         periodo: { mes: string; parcial: boolean };
         escopo: { tipo: string; quantidade_lojas: number };
@@ -69,13 +69,18 @@ descrever("API real", () => {
       expect(painel.periodo.parcial).toBe(false);
       expect(painel.indicadores).toHaveLength(9);
       expect(painel.meta.valor).toBeGreaterThan(0);
-      expect(painel.ranking.length).toBeGreaterThan(0);
+      if (perfil === "bianca") {
+        // A visão da vendedora não mostra ranking de colegas.
+        expect(painel.ranking).toHaveLength(0);
+      } else {
+        expect(painel.ranking.length).toBeGreaterThan(0);
+      }
       expect(painel.meta_info.length).toBeGreaterThan(0);
     }
   }, 30_000);
 
-  it("gera o resumo dos três perfis (IA ou fallback, sempre com contrato)", async () => {
-    for (const perfil of ["marcos", "patricia", "diego"]) {
+  it("gera o resumo dos quatro perfis (IA ou fallback, sempre com contrato)", async () => {
+    for (const perfil of ["marcos", "patricia", "diego", "bianca"]) {
       const resposta = await fetch(`${URL_BASE}/api/insights`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
