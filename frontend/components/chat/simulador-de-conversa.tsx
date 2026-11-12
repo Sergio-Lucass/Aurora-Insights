@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { BarraLateral } from "@/components/layout/barra-lateral";
 import { baixarResumo } from "@/lib/exportar";
+import { primeiroNome } from "@/lib/perfis";
 import { horarioDaMensagem, inicioDaDemo } from "@/lib/tempo";
 import { mensagemDeErro } from "@/services/api";
 import {
@@ -302,6 +303,14 @@ export function SimuladorDeConversa() {
                     !pronto || !perfilAtivo || enviandoAqui || !ultimoResumo
                   }
                   mostrarComissao={mostrarComissao}
+                  linkDoPainel={
+                    perfilSelecionado
+                      ? {
+                          href: `/?perfil=${encodeURIComponent(perfilSelecionado.identificador)}`,
+                          rotulo: `Ver painel de ${primeiroNome(perfilSelecionado.nome)}`,
+                        }
+                      : undefined
+                  }
                 />
 
                 <CampoDeMensagem

@@ -8,6 +8,7 @@ import { VisaoDoPainel } from "@/components/dashboard/visao-do-painel";
 import { BarraLateral } from "@/components/layout/barra-lateral";
 import { Button } from "@/components/ui/button";
 import { baixarResumo } from "@/lib/exportar";
+import { perfilInicial } from "@/lib/perfis";
 import { mensagemDeErro } from "@/services/api";
 import {
   listarPerfisDisponiveis,
@@ -37,7 +38,8 @@ import type { EstadoDaBase } from "@/types/chat";
  *
  * O conteúdo já carregado vive em `VisaoDoPainel`, que é puro e testável. A
  * rota `/conversa` preserva o simulador de WhatsApp; o painel é a superfície
- * principal para os gestores.
+ * principal para os gestores. A URL aceita `?perfil=<identificador>` para abrir
+ * direto o recorte pedido — é o destino do chip de navegação da conversa.
  */
 
 type Status = "carregando" | "pronto" | "erro";
@@ -82,11 +84,17 @@ export function PainelDoPerfil() {
         listarPerfisDisponiveis(),
         obterEstadoDaBase(),
       ]);
+
+      // Lido no efeito, e não com `useSearchParams`, para o painel continuar
+      // renderizável no servidor e nos testes sem um limite de Suspense.
+      const pedido =
+        typeof window === "undefined"
+          ? null
+          : new URLSearchParams(window.location.search).get("perfil");
+
       setPerfis(lista.perfis);
       setBase(estado);
-      setPerfilAtivo(
-        (atual) => atual ?? lista.perfis[0]?.identificador ?? null,
-      );
+      setPerfilAtivo((atual) => atual ?? perfilInicial(lista.perfis, pedido));
       setStatusPerfis("pronto");
     } catch (erro) {
       setErroPerfis(mensagemDeErro(erro));

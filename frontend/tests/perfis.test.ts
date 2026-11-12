@@ -7,6 +7,8 @@ import {
   descreverEscopo,
   filtrarPerfis,
   iniciais,
+  perfilInicial,
+  primeiroNome,
   rotuloDoPapel,
   rotuloDoRecorte,
   tituloDaVisao,
@@ -48,6 +50,23 @@ describe("perfis", () => {
     expect(iniciais("Patrícia Lemos")).toBe("PL");
     expect(iniciais("Bianca")).toBe("B");
     expect(iniciais("  ")).toBe("?");
+  });
+
+  it("abre o painel no perfil pedido pela URL, quando ele existe", () => {
+    expect(perfilInicial(perfis, "patricia")).toBe("patricia");
+    expect(perfilInicial(perfis, "bianca")).toBe("bianca");
+
+    // Sem pedido, ou com identificador que o servidor não autorizou, vale o
+    // primeiro perfil — nunca um recorte inventado pela tela.
+    expect(perfilInicial(perfis, null)).toBe(perfis[0]?.identificador);
+    expect(perfilInicial(perfis, "inexistente")).toBe(perfis[0]?.identificador);
+    expect(perfilInicial([], "patricia")).toBeNull();
+  });
+
+  it("encurta o nome para o rótulo de navegação", () => {
+    expect(primeiroNome("Marcos Albuquerque")).toBe("Marcos");
+    expect(primeiroNome("Patrícia Lemos")).toBe("Patrícia");
+    expect(primeiroNome("Bianca")).toBe("Bianca");
   });
 
   it("traduz o papel e capitaliza papel desconhecido", () => {
