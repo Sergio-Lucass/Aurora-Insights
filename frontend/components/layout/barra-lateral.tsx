@@ -149,8 +149,16 @@ export function BarraLateral({
                     </span>
 
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-1.5">
-                        <span className="truncate text-sm font-medium">
+                      {/*
+                        Linhas com altura fixa (20 + 16 + 16 px): toda entrada
+                        mede os mesmos 68 px, com ou sem o selo "ativo" e
+                        independentemente do tamanho do nome ou do recorte. Sem
+                        isso, a linha do perfil selecionado — o caso da Bianca
+                        quando a visão dela está aberta — ficava 1 px mais baixa
+                        que as outras e o texto de recorte encostava na data.
+                      */}
+                      <span className="flex h-5 items-center gap-1.5">
+                        <span className="min-w-0 truncate text-sm font-medium">
                           {perfil.nome}
                         </span>
                         {selecionado && (
@@ -160,11 +168,11 @@ export function BarraLateral({
                         )}
                       </span>
 
-                      <span className="block truncate text-[11px] text-muted-foreground">
+                      <span className="block h-4 truncate text-[11px] leading-4 text-muted-foreground">
                         {rotuloDoPapel(perfil.papel)} · {descreverEscopo(perfil)}
                       </span>
 
-                      <span className="block truncate text-[10px] text-slate-400">
+                      <span className="block h-4 truncate text-[10px] leading-4 text-slate-400">
                         {atualizadoEm}
                       </span>
                     </span>

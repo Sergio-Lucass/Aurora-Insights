@@ -158,6 +158,27 @@ export function iniciais(nome: string): string {
   return (partes[0].charAt(0) + partes[partes.length - 1].charAt(0)).toUpperCase();
 }
 
+/** Primeiro nome, para rótulos curtos em espaço estreito. */
+export function primeiroNome(nome: string): string {
+  return nome.trim().split(/\s+/).filter(Boolean)[0] ?? "";
+}
+
+/**
+ * Perfil que o painel abre ao carregar.
+ *
+ * `pedido` é o identificador vindo da URL (`/?perfil=patricia`), usado pelo
+ * chip de navegação da conversa. Só vale se existir na lista que o servidor
+ * autorizou; qualquer outro valor — inclusive ausente — cai no primeiro perfil,
+ * que é o comportamento anterior. O escopo continua sendo resolvido no backend.
+ */
+export function perfilInicial(
+  perfis: PerfilResposta[],
+  pedido: string | null,
+): string | null {
+  const encontrado = perfis.find((perfil) => perfil.identificador === pedido);
+  return encontrado?.identificador ?? perfis[0]?.identificador ?? null;
+}
+
 /**
  * Filtro da busca rápida.
  *
