@@ -44,11 +44,6 @@ class EspecificacaoArquivo:
     opcionais: tuple[str, ...] = ()
 
     @property
-    def colunas_texto(self) -> tuple[str, ...]:
-        convertido = set(self.datas) | set(self.inteiros) | set(self.decimais)
-        return tuple(coluna for coluna in self.colunas if coluna not in convertido)
-
-    @property
     def colunas_obrigatorias(self) -> tuple[str, ...]:
         return tuple(coluna for coluna in self.colunas if coluna not in self.opcionais)
 

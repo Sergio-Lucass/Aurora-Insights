@@ -207,6 +207,10 @@ def _descricao_escopo(painel: dict[str, Any]) -> str:
         return f"a regional {valor}"
     if tipo == "loja":
         return f"a loja {valor}"
+    if tipo == "vendedor":
+        # Visão individual: "as lojas do escopo" atribuiria à pessoa a venda da
+        # loja, que é exatamente o que o recorte por vendedor evita.
+        return str(painel["perfil"]["nome"])
     return "as lojas do escopo"
 
 
@@ -499,6 +503,36 @@ def _resposta_de_vendas(painel: dict[str, Any]) -> dict[str, list[str] | str]:
     return _resposta_de_indicador(painel, "vendas")
 
 
+def _resposta_de_pecas(painel: dict[str, Any]) -> dict[str, list[str] | str]:
+    return _resposta_de_indicador(painel, "pecas")
+
+
+def _resposta_de_atendimentos(
+    painel: dict[str, Any],
+) -> dict[str, list[str] | str]:
+    return _resposta_de_indicador(painel, "atendimentos")
+
+
+def _resposta_de_volumes(
+    painel: dict[str, Any],
+) -> dict[str, list[str] | str]:
+    """Os três volumes do período, cada um com o próprio rótulo.
+
+    Antes, "quantas peças?" e "quantos atendimentos?" caíam em `vendas` e
+    devolviam o número de vendas como se fosse o pedido. A pergunta escolhe o
+    indicador; este caminho responde os três quando o pedido é genérico
+    ("volume").
+    """
+    partes = [
+        f"{item['rotulo']}: {formatar_por_unidade(item['valor'], item['unidade'])}"
+        for item in (
+            _indicador(painel, chave)
+            for chave in ("vendas", "pecas", "atendimentos")
+        )
+    ]
+    return _resposta(f"Volumes em {_mes(painel)}: " + "; ".join(partes) + ".")
+
+
 def _mes(painel: dict[str, Any]) -> str:
     return str(painel["periodo"]["mes"])
 
@@ -538,7 +572,10 @@ _INTENCOES: Final[
     (("p.a", "pecas por atendimento", "peca por atendimento"), _resposta_de_pa),
     (("conversao",), _resposta_de_conversao),
     (("preco",), _resposta_de_preco),
-    (("quantas vendas", "quantos atendimentos", "quantas pecas", "volume"), _resposta_de_vendas),
+    (("quantas vendas",), _resposta_de_vendas),
+    (("quantos atendimentos",), _resposta_de_atendimentos),
+    (("quantas pecas",), _resposta_de_pecas),
+    (("volume",), _resposta_de_volumes),
 )
 
 # Pedidos de visão geral. Não são intenção específica: caem no resumo de segunda.

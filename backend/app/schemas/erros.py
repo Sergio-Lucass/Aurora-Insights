@@ -4,7 +4,7 @@ Todo erro devolvido pelo backend tem **o mesmo formato**, seja ele 400, 404, 422
 ou 500::
 
     {
-      "detail": "perfil desconhecido: 'bianca'. Disponíveis: marcos, patricia, diego.",
+      "detail": "perfil desconhecido: 'carla'. Disponíveis: marcos, patricia, diego, bianca.",
       "codigo": "PERFIL_DESCONHECIDO",
       "requisicao_id": "9f3c1a2b7d10"
     }

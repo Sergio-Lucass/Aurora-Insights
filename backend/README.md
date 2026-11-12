@@ -16,9 +16,12 @@ uvicorn app.main:app --reload --port 8000
 
 - Base de dados: `../dados/desafio-2-dashboards/` (lida e validada no startup).
 - Sem `DEEPSEEK_API_KEY`, a API responde `origem="fallback"` — a demo funciona.
+- Limite de custo: no máximo 10 chamadas de IA por minuto por IP; acima disso a
+  resposta sai em fallback determinístico, sem chamar a DeepSeek.
 - Variáveis: `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL`, `DEEPSEEK_TIMEOUT_MS`,
   `CORS_ORIGINS`, `NIVEL_DE_LOG`.
-- Testes: `python -m pytest` (nenhum teste chama a rede).
+- Testes: `pip install -r requirements-dev.txt` e `python -m pytest` (nenhum
+  teste chama a rede; o `TestClient` sobe a aplicação com a base real).
 - Relatório da base: `python -m app.data.validation`.
 
 ## Endpoints
