@@ -98,3 +98,7 @@ A substituição do Recharts por SVG reforçou meu entendimento de que nem sempr
 Na validação, aprofundei meu entendimento sobre a separação entre dados do painel e respostas da IA, além da importância de validar a aplicação no navegador. Foram executados testes automatizados, verificação de tipos, build e testes com a API real. A suíte registrou 70 testes aprovados e 7 ignorados. A validação no navegador foi feita por meio do DOM, da geometria e dos estilos computados, não por comparação visual de screenshots.
 
 Por fim, percebi que problemas de ambiente, como dois processos Next.js utilizando a mesma pasta de build, também podem comprometer a validação e precisam ser considerados durante o desenvolvimento.
+
+## 2026-11-12
+
+OBS: ESTOU FAZENDO ANOTAÇÕES, AMANHÃ ENTREGAREI A APRESENTAÇÃO E O DIARIO
