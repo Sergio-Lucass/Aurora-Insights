@@ -30,6 +30,7 @@ from app.config import configuracao
 from app.data.loader import carregar_dados_aurora
 from app.data.validation import garantir_validade, validar_dados_aurora
 from app.handlers import registrar_handlers
+from app.limites import LimiteDeInsights
 from app.middleware import CABECALHO_REQUISICAO, MiddlewareDeRequisicao
 from app.registro import REGISTRADOR_APLICACAO, configurar_registro, obter_registrador
 from app.routes import dashboards, health, insights
@@ -53,6 +54,9 @@ async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
 
     app.state.dados = dados
     app.state.validacao = relatorio
+    # Cota de chamadas pagas à IA: uma janela por processo, criada no startup
+    # para não haver limite herdado entre execuções.
+    app.state.limite = LimiteDeInsights()
 
     resumo = relatorio.resumo()
     _registro.info(

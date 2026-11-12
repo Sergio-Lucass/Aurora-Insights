@@ -276,3 +276,42 @@ def test_ranking_do_vendedor_continua_vazio(
     assert rankings.construir_ranking(dados, perfil, MES, DATA_LIMITE) == []
     assert painel_bianca["ranking"] == []
     assert painel_bianca["destaques"] == []
+
+
+# ---------------------------------------------------------------------------
+# Regressão: a pergunta de volume responde o indicador pedido
+# ---------------------------------------------------------------------------
+
+
+def test_pergunta_de_volume_nao_devolve_vendas_no_lugar_do_pedido(
+    painel_diego: dict,
+) -> None:
+    """Perguntas de peças e de atendimentos têm respostas distintas.
+
+    Antes, as três caíam em `vendas` e devolviam o mesmo número.
+    """
+    pecas = _texto(fallback.responder(painel_diego, "quantas peças?"))
+    atendimentos = _texto(
+        fallback.responder(painel_diego, "quantos atendimentos?")
+    )
+
+    assert "Peças em 2026-10" in pecas
+    assert "Atendimentos em 2026-10" in atendimentos
+    assert pecas != atendimentos
+
+
+def test_volume_generico_responde_os_tres_indicadores(painel_diego: dict) -> None:
+    texto = _texto(fallback.responder(painel_diego, "me dá o volume"))
+
+    assert "Vendas:" in texto
+    assert "Peças:" in texto
+    assert "Atendimentos:" in texto
+
+
+def test_resumo_do_vendedor_cita_a_pessoa_e_nao_as_lojas(
+    painel_bianca: dict,
+) -> None:
+    resumo = str(fallback.responder(painel_bianca, None)["resumo"])
+
+    assert "Bianca Rocha vendeu" in resumo
+    assert "as lojas do escopo" not in resumo

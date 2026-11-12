@@ -26,6 +26,7 @@ from typing import Any, Final
 from app.config import configuracao
 from app.data.loader import DadosAurora
 from app.erros import RespostaDeIARejeitada
+from app.limites import MAXIMO_POR_MINUTO
 from app.services import contexto, paineis, provedores
 from app.services.deepseek_client import (
     ClienteDeIA,
@@ -53,6 +54,10 @@ AVISO_IA_INDISPONIVEL: Final[str] = (
     "IA indisponível: {erro}. Usando resumo determinístico."
 )
 AVISO_RESPOSTA_REJEITADA: Final[str] = "{motivo}; usando resumo determinístico."
+AVISO_LIMITE_ATINGIDO: Final[str] = (
+    f"Limite de {MAXIMO_POR_MINUTO} insights por minuto atingido; "
+    "usando resumo determinístico."
+)
 
 
 def gerar_insights(
@@ -64,6 +69,7 @@ def gerar_insights(
     data_limite: date,
     data_referencia: date,
     cliente: ClienteDeIA | None = None,
+    permitir_ia: bool = True,
 ) -> dict[str, Any]:
     """Gera o resumo do perfil, usando IA quando possível e fallback sempre."""
     painel = paineis.montar_painel(
@@ -85,6 +91,15 @@ def gerar_insights(
             perfil,
             deterministico.gerar(contexto_ia, pergunta),
             AVISO_SEM_CHAVE,
+        )
+
+    if not permitir_ia:
+        # A cota da origem acabou: a IA não é chamada e os mesmos números são
+        # respondidos pelo caminho determinístico. Nada de crédito é gasto.
+        return _resposta(
+            perfil,
+            deterministico.gerar(contexto_ia, pergunta),
+            AVISO_LIMITE_ATINGIDO,
         )
 
     try:

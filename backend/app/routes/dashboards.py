@@ -47,7 +47,7 @@ RESPOSTAS_DE_ERRO = {
 
 @router.get("/profiles", response_model=ListaPerfisResposta)
 def listar(requisicao: Request) -> ListaPerfisResposta:
-    """Lista os três perfis fixos da demo, com o escopo já resolvido."""
+    """Lista os quatro perfis fixos da demo, com o escopo já resolvido."""
     dados = requisicao.app.state.dados
     return ListaPerfisResposta(
         # `como_dicionario()` é a definição única dos campos públicos do perfil.

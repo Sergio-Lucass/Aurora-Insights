@@ -40,6 +40,21 @@ def _dividir_lista(valor: str) -> tuple[str, ...]:
     return tuple(item.strip() for item in valor.split(",") if item.strip())
 
 
+def _inteiro_do_ambiente(nome: str, padrao: int) -> int:
+    """Lê um inteiro do ambiente sem derrubar o startup.
+
+    Um valor inválido em `DEEPSEEK_TIMEOUT_MS` usa o padrão: configuração errada
+    de tempo limite não deve impedir a API de subir.
+    """
+    bruto = os.getenv(nome)
+    if bruto is None or not bruto.strip():
+        return padrao
+    try:
+        return int(bruto)
+    except ValueError:
+        return padrao
+
+
 def carregar_configuracao() -> Configuracao:
     return Configuracao(
         # Manhã da demo: segunda-feira, 02/11/2026.
@@ -50,7 +65,7 @@ def carregar_configuracao() -> Configuracao:
         origens_cors=_dividir_lista(os.getenv("CORS_ORIGINS", "http://localhost:3000")),
         chave_deepseek=os.getenv("DEEPSEEK_API_KEY") or None,
         modelo_deepseek=os.getenv("DEEPSEEK_MODEL", "deepseek-chat"),
-        tempo_limite_deepseek_ms=int(os.getenv("DEEPSEEK_TIMEOUT_MS", "15000")),
+        tempo_limite_deepseek_ms=_inteiro_do_ambiente("DEEPSEEK_TIMEOUT_MS", 15000),
     )
 
 
