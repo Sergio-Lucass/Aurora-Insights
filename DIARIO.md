@@ -68,3 +68,33 @@ Que integrações com LLMs exigem barreiras defensivas no contexto (campos já p
 Que POO se aplica onde há polimorfismo de negócio real, evitando encapsular pipelines utilitários em classes sem necessidade; e que desvios em instruções de fluxo (como editar antes da aprovação) comprometem o processo acordado.
 
 Que no frontend de demonstração offline, evitar bibliotecas com dependências externas (como webfonts e CLIs) e amarrar fixtures a capturas reais com hash e horários fixos garante previsibilidade sem inventar dados.
+
+## 2026-11-11
+
+- **Tentei:** Refatorei a interface inspirada no WhatsApp e implementei os dashboards web para os diferentes perfis. No início, a proposta de layout seguia duas colunas, semelhante ao WhatsApp Web no desktop, mas precisei rever essa direção quando você apontou a exigência do briefing. Também trabalhei na separação entre painel e conversa, no retorno das respostas em texto da IA e na validação das funcionalidades com os dados reais da API.
+
+- **Decidi, e por quê:** Decidi corrigir o layout da conversa para uma moldura de celular de 430 px em qualquer tamanho de tela, pois o briefing era explícito: “WhatsApp não é painel: tela pequena”. A lista de perfis passou a funcionar como uma gaveta sobre a conversa. Para os gestores, criei um painel web separado e responsivo, já que essa interface atende a outra necessidade.
+
+Também substituí o medidor que utilizava Recharts por um anel SVG implementado diretamente, com atributos semânticos de acessibilidade. Como o Recharts era utilizado apenas nesse medidor, removi a dependência. O First Load JS caiu de 209 kB para 124 kB naquela etapa. Em uma compilação posterior, após a divisão das páginas, foram registrados 128 kB na página inicial e 4,43 kB na página /conversa.
+
+Mantive quatro perfis — Marcos, Patrícia, Diego e Bianca — embora o prompt mencionasse três, porque a visão da Bianca já existia e demonstra a regra de privacidade que impede uma vendedora de consultar a comissão de colegas.
+
+No painel, decidi exibir o ranking que já vinha no payload da API, sem inventar gráficos de tendência, pois o contrato não fornece uma série temporal. Separei o carregamento do painel e do resumo da IA para que uma falha no serviço de insights não impedisse a exibição dos números. Também removi o alternador entre os modos Dev e Apresentação, o rodapé técnico, que mostrava hash, datas e validação, e o botão “Simular envio de segunda-feira”, simplificando a interface para a demonstração.
+
+Na conversa, restabeleci o gráfico no resumo inicial, mas defini que as respostas às perguntas deveriam ser textos da IA, sem repetir o painel gráfico. As sugestões rápidas voltaram a funcionar e passaram a utilizar a mesma fonte de dados do campo de pergunta. Mantive também a regra de não criar indicadores ou perguntas que a base não consegue responder.
+
+- **Deu errado:** A primeira proposta para a conversa ficou em duas colunas, como o WhatsApp Web no desktop, mas esse formato contrariava a orientação do briefing. Precisei mudar a estrutura para a moldura de celular de 430 px e transformar a barra lateral em uma gaveta.
+
+Durante os ajustes da conversa, também identifiquei que o gráfico havia sido removido do resumo inicial às 15h27 e precisou ser restabelecido às 15h36. As perguntas rápidas inicialmente repetiam o gráfico em vez de apresentar respostas específicas; removi esse comportamento e restabeleci as sugestões com respostas em texto.
+
+Durante a validação, um servidor next dev antigo continuava escrevendo na pasta .next enquanto o next build era executado. Isso corrompeu o build e causou o erro “Cannot find module ./vendor-chunks/tailwind-merge.js”, além de uma resposta HTTP 500. Encerrei o servidor antigo, removi a pasta .next e refiz o build.
+
+Também identifiquei uma limitação no contexto enviado à IA: a pergunta “Quanto falta para a meta?” não consegue retornar a diferença exata, porque o contexto contém o valor da meta e o percentual de atingimento, mas não o valor da diferença. Essa lacuna está no backend e não foi corrigida nessa etapa.
+
+- **Aprendi:** Aprendi que é importante conferir o briefing durante a implementação, pois uma solução visualmente familiar, como o WhatsApp Web em duas colunas, pode não atender ao objetivo real do produto. Também compreendi melhor como separar interfaces com responsabilidades diferentes: a conversa deve manter a experiência compacta de mensagens, enquanto os gestores precisam de um painel web com rankings e indicadores.
+
+A substituição do Recharts por SVG reforçou meu entendimento de que nem sempre uma biblioteca externa é necessária para componentes simples e específicos. Também aprendi a preservar regras de privacidade ao ampliar os perfis disponíveis e a utilizar somente informações sustentadas pelo payload, sem inventar métricas ou séries temporais.
+
+Na validação, aprofundei meu entendimento sobre a separação entre dados do painel e respostas da IA, além da importância de validar a aplicação no navegador. Foram executados testes automatizados, verificação de tipos, build e testes com a API real. A suíte registrou 70 testes aprovados e 7 ignorados. A validação no navegador foi feita por meio do DOM, da geometria e dos estilos computados, não por comparação visual de screenshots.
+
+Por fim, percebi que problemas de ambiente, como dois processos Next.js utilizando a mesma pasta de build, também podem comprometer a validação e precisam ser considerados durante o desenvolvimento.
