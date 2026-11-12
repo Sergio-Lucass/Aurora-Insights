@@ -138,8 +138,8 @@ Regras de leitura que a interface respeita:
 
 ## Roteiro e validação
 
-- [`apresentacao/roteiro-dos-perfis.md`](apresentacao/roteiro-dos-perfis.md):
-  o que cada perfil deve mostrar, com os números esperados e como conferir.
+- [`apresentacao/`](apresentacao/):
+  a apresentação do projeto junto com o vídeo demo.
 - [`backend/README.md`](backend/README.md): contrato, erros e pontos de extensão.
 - [`prompts/ds-code/`](prompts/ds-code/): registro dos pedidos por dia.
 
