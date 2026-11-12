@@ -279,3 +279,38 @@ def test_vendedor_abaixo_da_meta_recebe_alerta_da_propria_meta(
     assert painel["alertas"][0]["tipo"] == "abaixo_da_meta"
     assert painel["alertas"][0]["mensagem"].startswith("Você está em 60,2%")
     assert painel["alertas"][0]["falta_para_meta"] > 0
+
+
+def _lacuna_de_cobertura(painel: dict) -> str | None:
+    return next(
+        (
+            texto
+            for texto in painel["meta_info"]
+            if texto.startswith("Lacuna de dados:")
+        ),
+        None,
+    )
+
+
+def test_meta_info_declara_lacuna_de_cobertura_da_loja(painel_marcos: dict) -> None:
+    """L044 tem 24 de 27 dias úteis em outubro: faltam 20, 21 e 22/10."""
+    lacuna = _lacuna_de_cobertura(painel_marcos)
+
+    assert lacuna is not None
+    assert "L044 (24 de 27 dias)" in lacuna
+    assert "não entram como venda zero" in lacuna
+
+
+def test_meta_info_nao_trata_fechamento_domingo_como_lacuna(
+    painel_marcos: dict, painel_patricia: dict
+) -> None:
+    """Loja de rua fecha aos domingos (27 de 31): regime, não lacuna."""
+    lacuna = _lacuna_de_cobertura(painel_marcos)
+
+    assert lacuna is not None
+    assert "L017" not in lacuna  # loja de rua de R1 com 27 dias
+    assert _lacuna_de_cobertura(painel_patricia) is None
+
+
+def test_meta_info_sem_lacuna_quando_a_cobertura_e_completa(painel_diego: dict) -> None:
+    assert _lacuna_de_cobertura(painel_diego) is None

@@ -139,6 +139,27 @@ def resumo_do_periodo(
     }
 
 
+def cobertura_por_loja(
+    dados: DadosAurora,
+    mes: str,
+    data_limite: date,
+    *,
+    lojas: Sequence[str] | None = None,
+) -> dict[str, int]:
+    """Dias distintos com venda, por loja, no mês até o corte.
+
+    Só entram lojas com pelo menos uma linha no período. Uma loja com menos
+    dias que as equivalentes do mesmo regime tem data faltando — ausência de
+    linha, nunca venda zero. Nenhum indicador é recalculado a partir daqui: a
+    contagem serve para o `meta_info` declarar a lacuna.
+    """
+    recorte = _recorte(dados, mes, data_limite, lojas=lojas)
+    return {
+        str(loja): int(dias)
+        for loja, dias in recorte.groupby("loja_id")["data"].nunique().items()
+    }
+
+
 def meta_do_escopo(
     dados: DadosAurora,
     mes: str,
