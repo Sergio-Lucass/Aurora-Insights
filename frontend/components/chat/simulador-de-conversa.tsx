@@ -65,7 +65,10 @@ export function SimuladorDeConversa() {
   const [erroDoEnvio, setErroDoEnvio] = useState<{ perfil: string; mensagem: string } | null>(
     null,
   );
-  const [ultimaAcao, setUltimaAcao] = useState<Acao | null>(null);
+  /** Última ação de cada perfil: o "tentar novamente" repete a ação daquele perfil. */
+  const [ultimaAcaoPorPerfil, setUltimaAcaoPorPerfil] = useState<
+    Record<string, Acao>
+  >({});
 
   /** Gaveta da lista de perfis — a única navegação, já que a página é pequena. */
   const [menuAberto, setMenuAberto] = useState(false);
@@ -123,7 +126,7 @@ export function SimuladorDeConversa() {
 
       emAndamento.current.add(perfil);
       setErroDoEnvio(null);
-      setUltimaAcao(acao);
+      setUltimaAcaoPorPerfil((atual) => ({ ...atual, [perfil]: acao }));
       setEnviandoEm(perfil);
 
       if (acao.tipo === "pergunta" && opcoes.registrarPergunta) {
@@ -187,10 +190,12 @@ export function SimuladorDeConversa() {
   }, [perfilAtivo, inicio, conversas, executar]);
 
   const tentarNovamente = useCallback(() => {
-    if (!perfilAtivo || !ultimaAcao) return;
+    if (!perfilAtivo) return;
+    const acao = ultimaAcaoPorPerfil[perfilAtivo];
+    if (!acao) return;
     setErroDoEnvio(null);
-    void executar(perfilAtivo, ultimaAcao, { registrarPergunta: false });
-  }, [perfilAtivo, ultimaAcao, executar]);
+    void executar(perfilAtivo, acao, { registrarPergunta: false });
+  }, [perfilAtivo, ultimaAcaoPorPerfil, executar]);
 
   const perfilSelecionado =
     perfis.find((perfil) => perfil.identificador === perfilAtivo) ?? null;
