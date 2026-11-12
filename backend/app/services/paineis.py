@@ -36,6 +36,7 @@ from app.services.perfis import Perfil
 LIMITE_ATENCAO = 0.90
 MAXIMO_ALERTAS = 5
 MAXIMO_DESTAQUES = 3
+MAXIMO_LACUNAS = 5
 
 
 def validar_mes(dados: DadosAurora, mes: str) -> None:
@@ -129,7 +130,9 @@ def montar_painel(
         "ranking": ranking,
         "destaques": destaques,
         "alertas": alertas,
-        "meta_info": _montar_meta_info(dados, perfil, periodo, comparacoes),
+        "meta_info": _montar_meta_info(
+            dados, perfil, periodo, comparacoes, mes=mes, data_limite=data_limite
+        ),
     }
 
 
@@ -523,6 +526,9 @@ def _montar_meta_info(
     perfil: Perfil,
     periodo: dict[str, object],
     comparacoes: list[dict[str, object]],
+    *,
+    mes: str,
+    data_limite: date,
 ) -> list[str]:
     """Declara o que não está disponível ou não é exibido naquele perfil."""
     info: list[str] = []
@@ -544,6 +550,21 @@ def _montar_meta_info(
 
     if _tem_loja_de_rua(dados, perfil):
         adicionar("Lojas de rua não abrem aos domingos.")
+
+    # Lacuna de cobertura: a loja tem menos dias com venda que as lojas do
+    # mesmo regime (abre ou não aos domingos). A data ausente não vira venda
+    # zero e precisa ser declarada no painel, não só no relatório de validação.
+    # A visão individual é de uma pessoa: a lacuna de loja não se aplica.
+    if not perfil.visao_propria:
+        lacunas = _lacunas_de_cobertura(dados, perfil, mes, data_limite)
+        if lacunas:
+            listadas = "; ".join(lacunas[:MAXIMO_LACUNAS])
+            if len(lacunas) > MAXIMO_LACUNAS:
+                listadas += f"; e mais {len(lacunas) - MAXIMO_LACUNAS} loja(s)"
+            adicionar(
+                f"Lacuna de dados: {listadas}. As datas sem linha não entram "
+                "como venda zero."
+            )
 
     if perfil.visao_propria:
         adicionar(
@@ -647,6 +668,33 @@ def _lojas_do_recorte(dados: DadosAurora, perfil: Perfil) -> list[str]:
     if perfil.tipo_escopo == "rede":
         return list(dados.lojas["loja_id"])
     return list(perfil.lojas)
+
+
+def _lacunas_de_cobertura(
+    dados: DadosAurora,
+    perfil: Perfil,
+    mes: str,
+    data_limite: date,
+) -> list[str]:
+    """Lojas do escopo com menos dias de venda que as do mesmo regime.
+
+    A referência é o maior número de dias entre as lojas que abrem ou não aos
+    domingos: o fechamento dominical da loja de rua é regra, não lacuna. Só a
+    diferença dentro do regime indica data faltando.
+    """
+    cobertura = metricas.cobertura_por_loja(
+        dados, mes, data_limite, lojas=_lojas_do_recorte(dados, perfil)
+    )
+    regime = dict(zip(dados.lojas["loja_id"], dados.lojas["abre_domingo"]))
+    referencia: dict[str, int] = {}
+    for loja, dias in cobertura.items():
+        regime_da_loja = str(regime.get(loja, "sim"))
+        referencia[regime_da_loja] = max(referencia.get(regime_da_loja, 0), dias)
+    return [
+        f"{loja} ({dias} de {referencia[str(regime.get(loja, 'sim'))]} dias)"
+        for loja, dias in sorted(cobertura.items())
+        if dias < referencia[str(regime.get(loja, "sim"))]
+    ]
 
 
 def _lojas_de_rua(dados: DadosAurora, perfil: Perfil) -> Any:
