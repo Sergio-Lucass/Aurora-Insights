@@ -173,7 +173,7 @@ export function consultarSaude(): Promise<SaudeResposta> {
   return requisitar<SaudeResposta>("/api/health");
 }
 
-/** `GET /api/profiles` — os três perfis da demo, com escopo resolvido. */
+/** `GET /api/profiles` — os quatro perfis da demo, com escopo resolvido. */
 export function listarPerfis(): Promise<ListaPerfisResposta> {
   return requisitar<ListaPerfisResposta>("/api/profiles");
 }

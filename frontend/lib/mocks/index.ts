@@ -13,12 +13,12 @@
  *
  * Para regenerar quando a base ou as fórmulas mudarem, rode a partir de
  * `backend/` (mesmo caminho usado na captura): carregue a base, monte o painel
- * dos três perfis e serialize o payload com `ensure_ascii=False`. O hash da base
+ * de cada perfil e serialize o payload com `ensure_ascii=False`. O hash da base
  * fica registrado no arquivo, então é possível saber a que versão dos CSVs os
  * números correspondem.
  *
- * A partir da T8, quando a interface passar a chamar a API, este arquivo deixa
- * de ser lido — o `services/chat.ts` decide a fonte em um único lugar.
+ * O `services/chat.ts` decide a fonte em um único lugar: este arquivo só é lido
+ * quando `NEXT_PUBLIC_USAR_MOCKS=true`.
  */
 
 import dados from "./base-da-demo.json";
