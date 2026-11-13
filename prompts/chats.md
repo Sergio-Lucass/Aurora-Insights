@@ -12,3 +12,5 @@ Link compartilhado: https://share.gemini.google/Hs3kSPraGd8n , prompt realizado 
 Link compartilhado: https://share.gemini.google/YVOLKx69O8uU , prompt realizado no dia 10/11/2026.
 Link compartilhado: https://share.gemini.google/amSMNzjEO23U , prompt realizado no dia 11/11/2026.
 Link compartilhado: https://share.gemini.google/zvALN4oqCSAT , prompt realizado no dia 12/11/2026.
+Link compartilhado: https://share.gemini.google/Vwuqlr6bgwaY , rompt realizado no dia 12/11/2026.
+Link compartilhado: https://share.gemini.google/Fq9dyoQHlO4v , prompt realizado no dia 12/11/2026.
