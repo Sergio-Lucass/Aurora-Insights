@@ -24,5 +24,8 @@ Thumbs.db
 .dscode/ 
 # Essa pasta é apenas para a leitura dos resultados, eles não serão publicados.
 prompts/ds-code/resultados/
- 
 
+# Esse arquivo é para ler e entender o código
+apresentacao/CHECKLIST.md
+apresentacao/texto.md
+imagens/
