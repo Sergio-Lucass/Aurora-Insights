@@ -101,4 +101,14 @@ Por fim, percebi que problemas de ambiente, como dois processos Next.js utilizan
 
 ## 2026-11-12
 
-OBS: ESTOU FAZENDO ANOTAÇÕES, AMANHÃ ENTREGAREI A APRESENTAÇÃO E O DIARIO
+- **Tentei:**  Implementar melhorias no projeto Aurora Insights, incluindo uma sugestão de navegação para acessar o modo painel do próprio perfil a partir do modo conversa, ajustes no layout da lista de perfis e a correção de problemas de comunicação com a API.
+
+- **Decidi, e por quê:** Reaplicar as modificações após utilizar git restore, mantendo o projeto em localhost:3000. Também decidi centralizar os prompts utilizados no diretório prompts/ds-code, solicitar a criação de um prompt para os slides do projeto e realizar verificações de conformidade, segurança e qualidade do código.
+
+- **Deu errado:** O painel apresentou problemas de carregamento e comunicação com a API. O diagnóstico identificou dois servidores Next.js disputando a mesma pasta .next. Além disso, algumas modificações anteriores foram perdidas após o uso de git restore, exigindo sua reaplicação.
+
+- **Aprendi:** A importância de manter um único servidor de desenvolvimento em execução, organizar os prompts e documentar as solicitações feitas ao agente. Também compreendi melhor a importância de validar o frontend e o backend, verificar vulnerabilidades, identificar códigos e arquivos sem utilização, controlar os gastos com IA, estabelecer limites de requisições e conferir se o projeto está seguindo as regras definidas no AGENTS.md, no BRIEFING e nos dados do Desafio 2.
+
+## 2026-11-13
+
+- **O que eu fiz:** Simplesmente adicionei o video e a apresentação e pedi o aúxilio da IA para a montagem da apresentação conforme o BRIEFING.md e o projeto Aurora Insights.
